@@ -12,7 +12,7 @@
 > - [기술 스택](#기술-스택)
 > - [개발 일정](#개발-일정)
 > - [아키텍처 구조](#아키텍처-구조)
-> - [API 명세서](https://docs.google.com/spreadsheets/d/1pUS4L62NzadZOINL4leEMvwO2SNNCyqJDhOyZ3k8EGE/edit?gid=1878554884#gid=1878554884)
+> - [API 명세서](#API 명세서)
 > - [하위 위키 보기](#하위-위키-보기)
 
 <br>
@@ -73,10 +73,20 @@
 <br>
 
 ## API 명세서
-- [Google Sheet](#)
+- [Google Sheet](https://docs.google.com/spreadsheets/d/1pUS4L62NzadZOINL4leEMvwO2SNNCyqJDhOyZ3k8EGE/edit?gid=1878554884#gid=1878554884)
 
 <br>
-
 ## 하위 위키 보기
-- [Frontend Wiki 바로가기](#)
-- [Backend Wiki 바로가기](#)
+[AI Wiki](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/AI-Wiki)
+[Backend Wiki](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Backend-Wiki)
+[Cloud wiki](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Cloud-wiki)
+[Daily‐Scrum](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Daily%E2%80%90Scrum)
+[Frontend Wiki](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Frontend-Wiki)
+[Product‐Backlog](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Product%E2%80%90Backlog)
+[Release‐Planning](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Release%E2%80%90Planning)
+[Retrospective](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Retrospective)
+[Review](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Review)
+[Roadmap](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Roadmap)
+[Sprint‐Backlog](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Sprint%E2%80%90Backlog)
+[Sprint‐Planning](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Sprint%E2%80%90Planning)
+[📰 뉴썸 서비스 비전](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/%F0%9F%93%B0-%EB%89%B4%EC%8D%B8-%EC%84%9C%EB%B9%84%EC%8A%A4-%EB%B9%84%EC%A0%84)
