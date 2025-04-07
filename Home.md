@@ -75,8 +75,8 @@
 ## API 명세서
 - [Google Sheet](https://docs.google.com/spreadsheets/d/1pUS4L62NzadZOINL4leEMvwO2SNNCyqJDhOyZ3k8EGE/edit?gid=1878554884#gid=1878554884)
 
-<br>
-## 하위 위키 보기
+<br/ > 
+## 하위 위키 보기 <br/>
 [AI Wiki](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/AI-Wiki)
 [Backend Wiki](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Backend-Wiki)
 [Cloud wiki](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Cloud-wiki)
