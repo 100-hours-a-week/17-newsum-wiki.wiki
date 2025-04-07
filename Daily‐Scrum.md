@@ -29,7 +29,7 @@
 | [논의할 내용] | [관련 설명] | [구분] | [이름] | [이름] |
 
 
-#2025-04-07
+# 2025-04-07
 ## 1. 아젠다/결과/피드백
 
 | no | 아젠다 | 제안자 | 답변자 | 답변 내용 | 피드백 | 결과 |
@@ -52,5 +52,5 @@
 
 | 내용 | 비고 | 종류 | 의사 결정자 | 논의 대상자 |
 |------|------|------|----------------|----------------|
-| 문서별 담당자 지정 <br/>기능 명세서 - <br/> 화면 설계서 - <br/>Home - <br/>Backend Wiki - <br/>Daily‐Scrum - <br/>Frontend Wiki - <br/>Product‐Backlog - <br/>Release‐Planning - <br/>Retrospective - <br/>Review - <br/>Roadmap - <br/>Sprint‐Backlog - <br/>Sprint‐Planning - <br/>Vision - <br/> | - | 문서작성 | Rok | All |
+| 문서별 담당자 지정 <br/>기능 명세서 - <br/> api명세서 - <br/> 화면 설계서 - <br/>Home - <br/>Backend Wiki - <br/>Daily‐Scrum - <br/>Frontend Wiki - <br/>Product‐Backlog - <br/>Release‐Planning - <br/>Retrospective - <br/>Review - <br/>Roadmap - <br/>Sprint‐Backlog - <br/>Sprint‐Planning - <br/>Vision - <br/> | - | 문서작성 | Rok | All |
 
