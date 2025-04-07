@@ -77,16 +77,16 @@
 
 <br/ > 
 ## 하위 위키 보기 <br/>
-[AI Wiki](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/AI-Wiki)
-[Backend Wiki](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Backend-Wiki)
-[Cloud wiki](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Cloud-wiki)
-[Daily‐Scrum](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Daily%E2%80%90Scrum)
-[Frontend Wiki](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Frontend-Wiki)
-[Product‐Backlog](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Product%E2%80%90Backlog)
-[Release‐Planning](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Release%E2%80%90Planning)
-[Retrospective](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Retrospective)
-[Review](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Review)
-[Roadmap](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Roadmap)
-[Sprint‐Backlog](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Sprint%E2%80%90Backlog)
-[Sprint‐Planning](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Sprint%E2%80%90Planning)
-[📰 뉴썸 서비스 비전](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/%F0%9F%93%B0-%EB%89%B4%EC%8D%B8-%EC%84%9C%EB%B9%84%EC%8A%A4-%EB%B9%84%EC%A0%84)
+[AI Wiki](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/AI-Wiki) <br/>
+[Backend Wiki](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Backend-Wiki) <br/>
+[Cloud wiki](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Cloud-wiki) <br/>
+[Daily‐Scrum](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Daily%E2%80%90Scrum) <br/>
+[Frontend Wiki](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Frontend-Wiki) <br/>
+[Product‐Backlog](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Product%E2%80%90Backlog) <br/>
+[Release‐Planning](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Release%E2%80%90Planning) <br/>
+[Retrospective](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Retrospective) <br/>
+[Review](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Review) <br/>
+[Roadmap](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Roadmap) <br/>
+[Sprint‐Backlog](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Sprint%E2%80%90Backlog) <br/>
+[Sprint‐Planning](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/Sprint%E2%80%90Planning) <br/>
+[📰 뉴썸 서비스 비전](https://github.com/100-hours-a-week/17-team-newsum-wiki/wiki/%F0%9F%93%B0-%EB%89%B4%EC%8D%B8-%EC%84%9C%EB%B9%84%EC%8A%A4-%EB%B9%84%EC%A0%84) <br/>
