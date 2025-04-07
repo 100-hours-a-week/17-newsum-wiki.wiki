@@ -12,7 +12,7 @@
 > - [기술 스택](#기술-스택)
 > - [개발 일정](#개발-일정)
 > - [아키텍처 구조](#아키텍처-구조)
-> - [API 명세서](#api-명세서)
+> - [API 명세서](https://docs.google.com/spreadsheets/d/1pUS4L62NzadZOINL4leEMvwO2SNNCyqJDhOyZ3k8EGE/edit?gid=1878554884#gid=1878554884)
 > - [하위 위키 보기](#하위-위키-보기)
 
 <br>
