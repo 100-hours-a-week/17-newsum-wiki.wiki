@@ -1,9 +1,9 @@
 # 뉴썸 AI Wiki
 
 ### [서비스 바로가기](여기에_서비스_URL_삽입)
-[AI Repository](여기에_클라우드_레포_URL_삽입)
+[AI Repository](https://github.com/100-hours-a-week/17-team-4cut-ai)
 
-# AI 파트 위키 (최종본 v1.3)
+# AI 파트 위키 (v1.3 / 250408) 
 
 ## 목차
 - [1. 개요](#1-개요)
