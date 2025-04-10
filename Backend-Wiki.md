@@ -132,14 +132,12 @@ content | 컨텐츠 추가 혹은 수정 (예: Dummy data, Static JSON 등)
 <br />
 
 ## ERD
-> ERD 이미지 또는 링크 삽입
+[Newsum ERD 설계](https://www.erdcloud.com/d/z6M5Ef5wSsmAGZ27c)
 
 <br />
 
 ## API
-1. [API 인증 흐름](API 인증 흐름 링크)
-2. [API 응답 규격](응답 규격 링크)
-3. [에러 메세지 목록](에러 목록 링크)
+[Newsum API 명세서](https://docs.google.com/spreadsheets/d/1pUS4L62NzadZOINL4leEMvwO2SNNCyqJDhOyZ3k8EGE/edit?gid=1878554884#gid=1878554884)
 
 <br />
 
