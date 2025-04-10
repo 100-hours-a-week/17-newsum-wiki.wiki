@@ -1,7 +1,7 @@
 # 프로젝트 이름 Frontend Wiki
 
 ### [서비스 바로가기](여기에_서비스_URL_삽입)
-[Frontend Repository](여기에_프론트엔드_레포_URL_삽입)
+[Frontend Repository](https://github.com/100-hours-a-week/17-team-newsum-fe)
 
 <br />
 
@@ -38,70 +38,70 @@
 **Prettier**
 | 옵션 | 값 | 설명 |
 |-----|---|-----|
-| trailingComma |  |  |
-| tabWidth |  |  |
-| semi |  |  |
-| singleQuote |	 |  |
-| bracketSpacing |  |  |
-| jsxBracketSameLine |  |  |
-| printWidth |  |  |
+| trailingComma | es5 | ES5에서 허용되는 곳에만 trailing comma 추가 |
+| tabWidth | 2 | 들여쓰기 간격은 space 2칸 |
+| semi | true | 문장 끝에 세미콜론 사용 |
+| singleQuote | true | 문자열은 작은따옴표 사용 |
+| bracketSpacing | true | 객체 리터럴 중괄호 앞뒤 공백 삽입 |
+| jsxBracketSameLine | false | JSX 닫는 괄호는 새 줄에 작성 |
+| printWidth | 100 | 한 줄 최대 길이 100자로 제한 |
 
 **ESLint**
 | 항목 | 설정 내용 |
 |-----|--------|
-| 기본 설정 |  |
-| TypeScript 설정 |  |
-| 글로벌 환경 |  |
-| 무시 폴더 |  |
-| 플러그인 |  |
-| 커스텀 룰 |  |
+| 기본 설정 | Airbnb 기반 ESLint config 적용 |
+| TypeScript 설정 | @typescript-eslint 플러그인 사용 |
+| 글로벌 환경 | browser, es2021, node |
+| 무시 폴더 | .eslintrc, dist, node_modules, .next 등 |
+| 플러그인 | react, @typescript-eslint, prettier, jsx-a11y 등 |
+| 커스텀 룰 | 불필요한 console.log 금지, 사용하지 않는 변수 에러 처리 등 |
 
 ### 깃 브랜치 전략
 **기본 브랜치**
 | 브랜치 | 설명 |
 |------|-----|
-| main |  |
-| dev |  |
+| main | 실제 운영에 사용되는 안정된 배포 브랜치 |
+| dev | 개발자들이 통합 작업을 수행하는 기본 개발 브랜치 |
 
 **작업 브랜치 네이밍 규칙**
 | 브랜치 타입 | 네이밍 패턴 |
 |----------|----------|
-| 기능 추가 | feature/#이슈번호 |
-| 버그 수정 | bug/#이슈번호 |
-| 리팩토링 | refactor/#이슈번호 |
+| 기능 추가 | feature/#이슈번호-작업내용 |
+| 버그 수정 | bug/#이슈번호-작업내용 |
+| 리팩토링 | refactor/#이슈번호-작업내용 |
 
 ### 커밋 메세지
 | 커밋 유형 | 설명 |
 | --- | --- |
-| feat |  |
-| fix |  |
-| docs |  |
-| style |  |
-| refactor |  |
-| test |  |
-| chore |  |
-| design |  |
-| comment |  |
-| rename |  |
-| remove |  |
-| BREAKING CHANGE |  |
-| HOTFIX |  |
+| feat | 새로운 기능 추가 |
+| fix | 버그 수정 |
+| docs | 문서 작성 및 수정 |
+| style | 코드 포맷팅, 세미콜론 누락 등 (기능 변화 없음) |
+| refactor | 코드 리팩토링 (기능 변화 없음) |
+| test | 테스트 코드 추가/수정 |
+| chore | 기타 설정, 빌드, 패키지 관리 등 |
+| design | 스타일 또는 컴포넌트 UI 변경 |
+| comment | 코드에 주석 추가/수정 |
+| rename | 파일명 혹은 폴더명 변경 |
+| remove | 불필요한 파일/코드 제거 |
+| BREAKING CHANGE | 하위 호환이 되지 않는 변경사항 |
+| HOTFIX | 긴급 배포 수정 |
 
 ### PR 컨벤션
 예시: Feature - 메인 페이지 UI 구현
 | 태그 | 의미 | 설명 |
 | --- | --- | --- |
-| 코드 구조 개선 | |  |
-| 성능 개선 | |  |
-| 코드/파일 제거 | |  |
-| 버그 수정 | |  |
-| 긴급 수정 | |  |
-| 기능 추가 | |  |
-| UI/스타일 수정 | |  |
-| 변경 사항 되돌리기 | |  |
-| 브랜치 병합 | |  |
-| 주석 추가/수정 | |  |
-| DB 관련 변경 | |  |
+| 코드 구조 개선 | |  구조 리팩토링, 디렉토리 정리 등 |
+| 성능 개선 | | 렌더링 최적화, 로딩 개선 등 |
+| 코드/파일 제거 | | 불필요한 코드, 주석 제거 등 |
+| 버그 수정 | | 기능 또는 화면 상의 오류 수정 |
+| 긴급 수정 | | 배포 후 즉시 수정이 필요한 경우 |
+| 기능 추가 | | 새로운 기능 구현 |
+| UI/스타일 수정 | | 디자인 시스템 적용, 스타일 수정 등 |
+| 변경 사항 되돌리기 | | Revert 작업 |
+| 브랜치 병합 | | dev → main 등 |
+| 주석 추가/수정 | | 주석 설명 보완 |
+| DB 관련 변경 | | DB 모델 변경, 쿼리 수정 등 |
 
 <br />
 
