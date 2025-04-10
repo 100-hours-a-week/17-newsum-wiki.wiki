@@ -1,5 +1,5 @@
 <details open>
-  <summary><h2>📌 스프린트 1 - KPT 리뷰</h2></summary>
+  <summary><h2>📌 스프린트 1 - KPT 회고</h2></summary>
 
 | KPT 분류 | 설명 |
 |----------|------|
