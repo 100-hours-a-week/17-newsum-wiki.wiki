@@ -1,7 +1,7 @@
-# 프로젝트 이름 Backend Wiki
-a
+# Newsum Backend Wiki
+
 ### [서비스 바로가기](여기에_서비스_URL_삽입)
-[Backend Repository](여기에_백엔드_레포_URL_삽입)
+[Backend Repository](https://github.com/100-hours-a-week/17-team-newsum-be)
 
 <br />
 
@@ -29,31 +29,33 @@ a
 > 예시 <br>
 1. EditorConfig 설정
 
+
 설정 항목 | 값 | 설명
 -- | -- | --
-charset | utf-8 | 
-end_of_line | lf | 
-indent_style | space | 
-insert_final_newline | true | 
-trim_trailing_whitespace | true | 
-max_line_length | 120 | 
+charset | utf-8 | 모든 파일은 UTF-8 인코딩을 사용합니다.
+end_of_line | lf | Unix 스타일의 줄바꿈(LF)을 사용합니다.
+indent_style | space | 들여쓰기는 space 4칸을 기본으로 합니다.
+insert_final_newline | true | 파일 마지막에 빈 줄을 삽입합니다.
+trim_trailing_whitespace | true | 라인 끝의 불필요한 공백은 제거합니다.
+max_line_length | 120 | 한 줄의 최대 길이는 120자로 제한합니다.
+
 
 ### 2. CheckStyle 설정
 > 예시 <br>
 
 항목 | 규칙
 -- | --
-클래스명 | 
-변수명 및 메서드명 | 
-상수명 | 
-패키지명 | 
-탭 사용 | 
-줄 바꿈 | 
-최대 라인 길이 | 
-제어문 블록 {} | 
-연산자 배치 | 
-import 순서 | 
-주석 스타일 | 
+클래스명 | PascalCase (예: UserService)
+메서드/변수명 | camelCase (예: getUserInfo, userList)
+상수명 | UPPER_SNAKE_CASE (예: MAX_RETRY_COUNT)
+패키지명 | 모두 소문자, 점(.)으로 구분 (예: com.newsum.api)
+탭 사용 | 금지 (space만 사용)
+줄 바꿈 | 연산자 앞에서 줄 바꿈, 가독성 고려
+최대 라인 길이 | 120자 (자동 줄 바꿈 설정 권장)
+제어문 블록 {} | 항상 사용 (if, for, while 등)
+연산자 배치 | 줄 바꿈 시 연산자는 앞에 배치 
+import 순서 | java > javax > 외부 라이브러리 > 내부 패키지, 그룹 간 줄바꿈 필수
+주석 스타일 | //는 한 줄 주석, /* */는 여러 줄 주석 사용
 
 ### 3. 커밋 메시지 컨벤션
 > 예시 
@@ -73,18 +75,24 @@ import 순서 |
 - 제목은 최소 5자 이상이어야 합니다.
 - 전체 헤더는 72자를 초과하지 않아야 합니다.
 
+
 타입 | 설명
 -- | --
-build | 
-chore | 
-content | 
-docs | 
-feat | 
-fix | 
-refactor | 
-style | 
-test | 
-deploy | 
+feat | 새로운 기능 추가
+fix | 버그 수정
+docs | 문서 수정 (README, Wiki 등)
+style | 코드 스타일, 포맷팅 수정 (논리 변경 없음)
+refactor | 코드 리팩토링 (기능 변화 없음)
+test | 테스트 코드 추가/수정
+build | 빌드 시스템, 의존성 변경
+chore | 기타 변경사항 (CI 설정, 패키지 설정 등)
+deploy | 배포 관련 작업
+content | 컨텐츠 추가 혹은 수정 (예: Dummy data, Static JSON 등)
+
+
+
+
+
 
 #### 커밋 메시지 형식
 <pre><code>type: 제목 (#이슈번호)
@@ -137,10 +145,11 @@ deploy |
 ## 코드 품질 관리 도구
 > 예시 <br>
 
-| 도구 | 역할 | 목적 |
-|------|-------------|-------------|
-| .editorconfig |  |  |
-| Checkstyle |  |  |
-| JaCoCo |  |  |
-| Java Test Fixtures |  |  |
-| SonarQube |  |  |
+도구 | 역할 | 목적
+-- | -- | --
+JaCoCo | 테스트 커버리지 측정 | 테스트 범위 시각화 및 커버리지 관리
+SonarQube | 정적 분석 + 품질 측정 | 코드 스멜, 보안 이슈 탐지 및 리팩토링 가이드
+.editorconfig | 에디터 공통 스타일 정의 | 팀원 간 통일된 코딩 환경 유지
+Checkstyle | 코드 스타일 검사 | 사전 정의된 Java 스타일 규칙 강제
+Java Test Fixtures | 테스트 유틸 재사용 | 공통 테스트 코드 모듈화 및 중복 제거
+
