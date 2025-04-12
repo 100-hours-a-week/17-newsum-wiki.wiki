@@ -8,7 +8,7 @@
 ## 📚 Wiki
 - [1. Frontend Wiki](./Frontend-Wiki)
 - [2. Backend Wiki](./Backend-Wiki)
-- [3. AI Wiki](./AI-Wiki.md)
+- [3. AI Wiki](./AI-Wiki)
 - [4. Cloud Wiki](./Cloud-Wiki)
 
 ---
