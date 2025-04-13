@@ -65,6 +65,7 @@
 | 2        | -        | ERD 및 테이블 정의 완료                              | 5                      | BE (nick)                 | DB 스키마 확정                                                           |
 | 2        | -        | API 명세서 초안 작성 완료 (Swagger/OpenAPI)          | 5                      | BE (nick), FE/AI 협의     | BE-FE-AI 간 통신 규약 정의                                               |
 | 2        | -        | **SDXL 서빙 아키텍처 설계** | 5                      | AI (logan), Cloud (rok)   | 이미지 생성 모델 배포 구조 결정 (리소스, 비용 고려)                      |
+| 2        | -        | **LLM, Diffusion 모델 최적화 시도** | 3                      | AI (logan, william)  | 모델 성능 최적화 시도 (자원 관리)                      |
 | 2        | -        | **LLM+번역 API 파이프라인 설계** | 5                      | AI (william), Cloud (rok) | 텍스트 처리(요약 등) 방식 확정 (Papago 등 API 연동 포함)                 |
 | 2        | -        | **LangGraph 에이전트 구조 설계** | 5                      | AI (william, logan)       | 뉴스 처리-이미지 생성 자동화 워크플로우 설계                             |
 | 2        | -        | 뉴스 데이터 수집 방식 확정 및 샘플 수집/테스트         | 3                      | BE (nick), AI             | 데이터 확보 전략 및 품질 검증                                            |
