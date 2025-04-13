@@ -8,6 +8,7 @@
 | Try (시도할 것) | 내용 | 
   <details>
   <summary><strong>🔹 스프린트 1 - KPT 회고 </strong></summary>
+
 ## ✅ 공통적으로 유지하고 싶은 점 (Keep)
 * 성실한 태도: 각자 맡은 업무에 최선을 다하려는 태도 유지
 
