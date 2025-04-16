@@ -16,7 +16,7 @@
 
 <br><br>
 
-# 모델 API 설계 문서 (AI 파트 API 명세)
+## ✅ 모델 API 설계 문서 (AI 파트 API 명세)
 
 ### 1. API 엔드포인트 목록 및 기능 설명
 
@@ -30,7 +30,7 @@
 
 #### 📥 요청 형식 (Input Schema)
 
-```json
+```txt
 POST /generate-comic
 Content-Type: application/json
 
@@ -49,7 +49,7 @@ Content-Type: application/json
 
 #### 📤 응답 형식 (Output Schema)
 
-```json
+```txt
 HTTP/1.1 200 OK
 Content-Type: application/json
 
@@ -83,7 +83,7 @@ Content-Type: application/json
 
 ### 3. 서비스 아키텍처 상의 역할 및 연동 관계
 
-``` json
+``` txt
 [BE]
   |
   | POST /generate-comic
@@ -109,7 +109,7 @@ Content-Type: application/json
 
 #### 요청 예시
 
-``` json
+``` txt
 curl -X POST http://localhost:8000/generate-comic \
   -H "Content-Type: application/json" \
   -d '{
