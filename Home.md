@@ -17,7 +17,7 @@
 > - [기술 스택](#기술-스택)
 > - [개발 일정](#개발-일정)
 > - [아키텍처 구조](#아키텍처-구조)
-> - [API 명세서](#API-명세서)
+> - [API 명세서](https://github.com/100-hours-a-week/17-newsum-wiki/wiki#api-%EB%AA%85%EC%84%B8%EC%84%9C)
 > - [하위 위키 보기](https://github.com/100-hours-a-week/17-newsum-wiki/wiki#%ED%95%98%EC%9C%84-%EC%9C%84%ED%82%A4-%EB%B3%B4%EA%B8%B0-)
 
 <br>
