@@ -1,5 +1,7 @@
 <h2 data-start="89" data-end="119" class="">🟠 1단계 – Big Bang 수작업 배포 설계</h2>
+
 <h3 data-start="121" data-end="136" class="">📌 배포 전략 요약</h3>
+
 <ul data-start="137" data-end="327">
 <li data-start="137" data-end="232" class="">
 <p data-start="139" data-end="232" class="">단일 EC2 인스턴스를 퍼블릭 서브넷에 생성하고, SSH로 직접 접속하여 FastAPI, Spring, PostgreSQL을 <strong data-start="209" data-end="221">수작업으로 실행</strong>하는 초기 배포 방식</p>
@@ -25,8 +27,10 @@
 </li>
 </ul>
 <hr data-start="467" data-end="470" class="">
+
 <h3 data-start="472" data-end="485" class="">🛠️ 구성 요소</h3>
 <div class="pointer-events-none relative left-[50%]! flex w-[100cqw] translate-x-[-50%] justify-center *:pointer-events-auto"><div class="tableContainer horzScrollShadows group relative"><span class="absolute end-2 top-2 z-10" data-state="closed"><button class="hover:bg-token-main-surface-secondary text-token-text-secondary rounded-lg px-1 py-1 opacity-0 transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="icon-md-heavy"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 5C7 3.34315 8.34315 2 10 2H19C20.6569 2 22 3.34315 22 5V14C22 15.6569 20.6569 17 19 17H17V19C17 20.6569 15.6569 22 14 22H5C3.34315 22 2 20.6569 2 19V10C2 8.34315 3.34315 7 5 7H7V5ZM9 7H14C15.6569 7 17 8.34315 17 10V15H19C19.5523 15 20 14.5523 20 14V5C20 4.44772 19.5523 4 19 4H10C9.44772 4 9 4.44772 9 5V7ZM5 9C4.44772 9 4 9.44772 4 10V19C4 19.5523 4.44772 20 5 20H14C14.5523 20 15 19.5523 15 19V10C15 9.44772 14.5523 9 14 9H5Z" fill="currentColor"></path></svg></button></span>
+
 구성 요소 | 설명
 -- | --
 EC2 인스턴스 (Public Subnet) | FastAPI, Spring, PostgreSQL 모두 단일 인스턴스에 설치
