@@ -18,7 +18,7 @@
 > - [개발 일정](#개발-일정)
 > - [아키텍처 구조](#아키텍처-구조)
 > - [API 명세서](#API-명세서)
-> - [하위 위키 보기](#하위-위키-보기)
+> - [하위 위키 보기](https://www.figma.com/design/NFXbuJwFuanoXvl0TxIOFC/Side-Company-1.1.0--%EA%B0%9C%EB%B0%9C%EC%9A%A9-?node-id=7223-21707&p=f&t=c6eKPhixHTF6gZkC-0)
 
 <br>
 
