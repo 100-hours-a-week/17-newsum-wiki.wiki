@@ -35,7 +35,7 @@
 
 > 아래 다이어그램은 Bastion을 제거한 단순화된 1단계 구성입니다.
 
-![1단계 아키텍처 다이어그램](../path/to/image.png) <!-- 실제 이미지 경로로 수정 필요 -->
+![1단계 아키텍처 다이어그램](https://github.com/user-attachments/assets/f8a15dd3-5b78-455b-862a-ad02e01c82b6) <!-- 실제 이미지 경로로 수정 필요 -->
 
 ---
 
