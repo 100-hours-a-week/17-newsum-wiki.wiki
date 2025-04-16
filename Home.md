@@ -11,12 +11,12 @@
 <br>
 
 ##  목차
-> - [프로젝트 소개](#프로젝트-소개)
-> - [주요 기능](#주요-기능)
-> - [팀원 소개](#팀원-소개)
-> - [기술 스택](#기술-스택)
-> - [개발 일정](#개발-일정)
-> - [아키텍처 구조](#아키텍처-구조)
+> - [프로젝트 소개](https://github.com/100-hours-a-week/17-newsum-wiki/wiki#-1-%EC%A3%BC%EC%9A%94-%EB%AA%A9%ED%91%9C)
+> - [주요 기능](https://github.com/100-hours-a-week/17-newsum-wiki/wiki#2-%EC%A3%BC%EC%9A%94-%EA%B8%B0%EB%8A%A5)
+> - [팀원 소개](https://github.com/100-hours-a-week/17-newsum-wiki/wiki#4-%ED%8C%80%EC%9B%90-%EC%86%8C%EA%B0%9C)
+> - [기술 스택](https://github.com/100-hours-a-week/17-newsum-wiki/wiki#%EA%B8%B0%EC%88%A0-%EC%8A%A4%ED%83%9D)
+> - [개발 일정](https://github.com/100-hours-a-week/17-newsum-wiki/wiki#%EA%B0%9C%EB%B0%9C-%EC%9D%BC%EC%A0%95)
+> - [아키텍처 구조](https://github.com/100-hours-a-week/17-newsum-wiki/wiki#%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98-%EA%B5%AC%EC%A1%B0)
 > - [API 명세서](https://github.com/100-hours-a-week/17-newsum-wiki/wiki#api-%EB%AA%85%EC%84%B8%EC%84%9C)
 > - [하위 위키 보기](https://github.com/100-hours-a-week/17-newsum-wiki/wiki#%ED%95%98%EC%9C%84-%EC%9C%84%ED%82%A4-%EB%B3%B4%EA%B8%B0-)
 
