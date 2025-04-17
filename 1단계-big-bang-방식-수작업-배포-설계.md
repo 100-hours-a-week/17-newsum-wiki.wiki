@@ -75,7 +75,7 @@
  └── PostgreSQL (5432)
 ```
 
-![1단계 아키텍처 다이어그램](https://github.com/user-attachments/assets/69631577-fe81-46d1-a6a5-c11e65eaf459) <!-- 실제 이미지 경로로 수정 필요 -->
+![1단계 아키텍처 다이어그램](https://github.com/user-attachments/assets/376ce59e-adec-4289-83e5-d16adf9868a3)
 
 ---
 
