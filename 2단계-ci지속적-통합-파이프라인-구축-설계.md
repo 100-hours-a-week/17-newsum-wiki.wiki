@@ -1,5 +1,103 @@
 # 🟡 2단계 – CI (Continuous Integration) 파이프라인 구축 설계
 
+**선택 도구:** GitHub Actions
+
+**선택 이유:**
+- 팀이 GitHub 기반으로 협업 중이며, **추가 설정 없이 바로 사용 가능**
+- GitHub 저장소에 `.github/workflows/ci.yml`만 추가하면 자동 실행
+- GitHub Secrets를 활용한 **보안 자격 증명 관리 용이**
+- 별도 서버 없이 **클라우드 기반으로 가볍게 시작 가능**
+
+**CI 도입 필요성:**
+- 현재 수작업 빌드 과정에서 **버전 불일치, 의존성 누락 등 실수 발생 빈도 증가**
+- 팀원이 늘어나며 코드 병합 후 테스트 누락 문제 발생 가능성 증가
+- 프론트/백/AI 등 각 파트의 코드가 동시 변경될 때 **통합 테스트 자동화 필요**
+- 초기에는 수작업이 가능했지만, 이제는 **배포 이전에 신뢰할 수 있는 빌드/테스트 자동화 과정이 필요**
+
+---
+
+### 🔧 2. CI 파이프라인 설계
+
+**CI 트리거 조건:**
+- `main` 브랜치에 푸시되었을 때 자동 실행
+- PR 생성 시에도 자동 실행 가능하도록 설정 예정
+
+**단계별 구성:**
+
+| 단계 | 설명 |
+|------|------|
+| **Checkout** | GitHub 저장소에서 소스코드 클론 |
+| **Build (Spring)** | `./gradlew build` 수행 (React는 사전 빌드 or 별도 단계로 분리 가능) |
+| **Test (선택적)** | 향후 단위 테스트, 통합 테스트 도입 예정 |
+| **Archive** | 빌드된 `.jar` 또는 `zip` 파일 생성 |
+| **Upload to S3** | 선택적으로 S3에 업로드하여 CodeDeploy 연동 (3단계에서 사용) |
+
+---
+
+### 📄 3. 파이프라인 구성 명세 (예시 `.github/workflows/ci.yml`)
+
+```yaml
+name: CI Pipeline
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Build Spring App
+        run: ./gradlew build
+
+      - name: Archive JAR
+        run: zip -r backend-artifact.zip build/libs/
+
+      - name: Upload to S3
+        uses: jakejarvis/s3-sync-action@master
+        with:
+          args: --acl public-read --follow-symlinks
+        env:
+          AWS_S3_BUCKET: ${{ secrets.AWS_S3_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_REGION: ap-northeast-2
+          SOURCE_DIR: "./"
+          DEST_DIR: "build/"
+```
+📐 CI 파이프라인 다이어그램 (개념 흐름)
+```
+[ GitHub Push ]
+      ↓
+[ GitHub Actions ]
+      ↓
+[ Gradle Build (.jar 생성) ]
+      ↓
+[ zip 압축 ]
+      ↓
+[ S3 업로드 (선택적) ]
+```
+---
+
+📊 추가 자료 (선택)
+- CI 도입 전: 빌드 실패 1~2회/주 발생, 수작업 누락 3건 이상
+
+- CI 도입 후: PR 시 빌드 자동 실행 → 코드 오류 조기 발견 가능
+
+- 향후 Lint, Test, Code Coverage 툴(PMD, JUnit 등) 연동 예정
+
+> ✨ 다음 단계(3단계)에서는 CI 결과물(S3 저장 ZIP)을 기반으로 EC2에 자동 배포(CD) 하는 파이프라인을 구성할 예정입니다.
+
 ## 📌 배포 전략 요약
 
 GitHub에 push된 소스를 자동으로 빌드하고, 아티팩트를 생성하는 **CI 파이프라인**을 구성합니다.
