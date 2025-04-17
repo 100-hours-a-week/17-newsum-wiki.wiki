@@ -97,6 +97,8 @@ jobs:
 - 향후 Lint, Test, Code Coverage 툴(PMD, JUnit 등) 연동 예정
 
 > ✨ 다음 단계(3단계)에서는 CI 결과물(S3 저장 ZIP)을 기반으로 EC2에 자동 배포(CD) 하는 파이프라인을 구성할 예정입니다.
+---
+<br/>
 
 ## 📌 배포 전략 요약
 
