@@ -11,7 +11,7 @@
 <br>
 [3단계: CD(지속적 배포) 파이프라인 구축](3단계-cd지속적-배포-파이프라인-구축)
 <br>
-[왜why](왜why?)
+[왜why](왜why)
 
 # 🌩️ Cloud Infrastructure Wiki
 
