@@ -151,7 +151,12 @@ jobs:
 -- | --
 정적 분석 | black, pylint
 테스트 | pytest
-배포 | 현재 없음 (Colab 기반 운영)
+배포 | | 단계 | 설명 |
+|------|------|
+| 정적 분석 | black, pylint |
+| 테스트 | pytest |
+| 배포 | 운영자가 EC2에 수동 배포 (현재는 Colab API를 호출하는 중계 서버 역할) |
+
 
 <details>
 <summary>GitHub Actions 설정 (ai/.github/workflows/ci.yml)</summary>
