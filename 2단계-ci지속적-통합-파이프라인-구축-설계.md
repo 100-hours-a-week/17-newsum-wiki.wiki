@@ -38,21 +38,119 @@ Azure DevOps | 강력한 보안, 배포 자동화, 전체 개발 파이프라�
 ## 🔧 2. CI 파이프라인 설계
 
 **CI 트리거 조건:**
-- `main` 브랜치에 푸시되었을 때 자동 실행
-- PR 생성 시에도 자동 실행 가능하도록 설정 예정
+- main 브랜치에 PR 요청 되었을 때 자동 실행
 
 **단계별 구성:**
 
 | 단계 | 설명 |
 |------|------|
 | **Checkout** | GitHub 저장소에서 소스코드 클론 |
-| **Build (Spring)** | `./gradlew build` 수행 (React는 사전 빌드 or 별도 단계로 분리 가능) |
-| **Test (선택적)** | 향후 단위 테스트, 통합 테스트 도입 예정 |
+| **Build** | 애플리케이션의 빌드를 수행 |
+| **Test (추후 도입)** | 향후 단위 테스트, 통합 테스트 도입 예정 |
 | **Archive** | 빌드된 `.jar` 또는 `zip` 파일 생성 |
 
 ---
 
-## 📄 3. 파이프라인 구성 명세 (예시 `.github/workflows/ci.yml`)
+## 📄 3. 파이프라인 구성 명세 
+
+### 3-1. 프론트엔드 (.github/workflows/ci.yml)
+
+```yaml
+name: React CI Pipeline
+# 메인 브랜치에 P&R 요청 시 트리거
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 소스코드 체크아웃
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # 노드 환경 설정(버전은 추후 변경 될 수 있음)
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '16'  # Set the node version used for your React app
+
+      # 환경변수 설정(내역은 변경 될 수 있음)
+      - name: Set environment variables
+        run: |
+          echo "REACT_APP_API_URL=${{ secrets.REACT_APP_API_URL }}" >> $GITHUB_ENV
+          echo "REACT_APP_ENVIRONMENT=${{ secrets.REACT_APP_ENVIRONMENT }}" >> $GITHUB_ENV
+
+      # 의존성 설치
+      - name: Install dependencies
+        run: npm install
+
+      # 리액트 앱 빌드
+      - name: Build React app
+        run: npm run build
+
+```
+
+📐 프론트엔드 CI 파이프라인 다이어그램 (개념 흐름)
+```
++--------------------------+
+|      GitHub P&R         |
+| (main branch P&R event) |
++--------------------------+
+            |
+            v
++--------------------------+
+|   GitHub Actions Trigger |
++--------------------------+
+            |
+            v
++--------------------------+
+|   Checkout Repository    |
+|  (Checkout Source Code)  |
++--------------------------+
+            |
+            v
++--------------------------+
+|    Set up Node.js        |
+|  (Set up Node.js 16)     |
++--------------------------+
+            |
+            v
++--------------------------+
+| Install Dependencies     |
+|   (npm install)          |
++--------------------------+
+            |
+            v
++--------------------------+
+|    Build React App       |
+|   (npm run build)        |
++--------------------------+
+
+```
+
+📐 프론트엔드 CI 빌드 후 결과물(build내부 파일들)
+```
+my-react-app/
+  ├── build/
+  │   ├── index.html              # 기본 HTML 파일 (앱의 엔트리 포인트)
+  │   ├── static/
+  │   │   ├── css/                # 최적화된 CSS 파일들
+  │   │   ├── js/                 # 최적화된 JavaScript 번들
+  │   │   └── media/              # 이미지 파일 등 (이미지, 폰트 등)
+  │   ├── favicon.ico             # 아이콘 파일
+  │   ├── asset-manifest.json     # 빌드된 자산 파일 목록
+  │   └── manifest.json           # PWA 관련 메타데이터 (선택적)
+  ├── node_modules/               # 프로젝트 의존성
+  ├── public/                     # 공개 폴더 (빌드 전 소스)
+  └── src/                        # React 애플리케이션 소스 코드
+  
+```
+
+### 3-2. 백엔드 (.github/workflows/ci.yml)
 
 ```yaml
 name: CI Pipeline
@@ -103,7 +201,7 @@ jobs:
         run: zip -r backend-artifact.zip build/libs/
 
 ```
-📐 CI 파이프라인 다이어그램 (개념 흐름)
+📐 백엔드 CI 파이프라인 다이어그램 (개념 흐름)
 ```
 [ GitHub Push ]
       ↓
@@ -113,6 +211,139 @@ jobs:
       ↓
 [ zip 압축 ]
 ```
+
+📐 백엔드 CI 빌드 후 결과물(build 내부 .jar 파일)
+```
+my-spring-app/
+  ├── build/
+  │   ├── libs/
+  │   │   └── my-spring-app.jar   # 빌드된 .jar 파일
+  │   └── classes/                 # 빌드된 클래스 파일
+  ├── src/                         # 소스 코드
+  ├── gradle/                      # Gradle 설정
+  └── build.gradle                 # 빌드 설정 파일
+
+```
+
+
+### 3-3. AI (.github/workflows/ci.yml)
+
+```yaml
+
+name: FastAPI CI Pipeline
+
+# main 브랜치로 푸시 또는 main 브랜치로 Pull Request 생성 시 CI 파이프라인 실행
+on:
+  pull_request:
+    branches:
+      - main  # main 브랜치로 Pull Request가 생성될 때 파이프라인 실행
+
+jobs:
+  build:
+    runs-on: ubuntu-latest  # CI 파이프라인이 실행될 환경 (Ubuntu 최신 버전)
+
+    steps:
+      # GitHub 리포지토리에서 소스 코드를 체크아웃
+      - name: Checkout repository
+        uses: actions/checkout@v3  # GitHub Actions에서 리포지토리 소스 코드 체크아웃
+
+      # Python 3.9 환경 설정 (FastAPI는 Python 3.9 이상 필요)
+      - name: Set up Python
+        uses: actions/setup-python@v3
+        with:
+          python-version: '3.9'  # FastAPI 애플리케이션을 빌드하고 실행할 Python 버전 설정
+
+      # 환경 변수 설정
+      - name: Set environment variables
+        run: |
+          # GitHub Secrets에서 가져온 값을 환경 변수로 설정
+          echo "DB_URL=${{ secrets.DB_URL }}" >> $GITHUB_ENV  # 데이터베이스 URL 환경 변수 설정
+          echo "DB_USERNAME=${{ secrets.DB_USERNAME }}" >> $GITHUB_ENV  # 데이터베이스 사용자 이름 설정
+          echo "DB_PASSWORD=${{ secrets.DB_PASSWORD }}" >> $GITHUB_ENV  # 데이터베이스 비밀번호 설정
+          echo "API_SECRET_KEY=${{ secrets.API_SECRET_KEY }}" >> $GITHUB_ENV  # API 비밀 키 설정
+
+      # 의존성 설치 (requirements.txt에 정의된 모든 패키지 설치)
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip  # pip 업그레이드
+          pip install -r requirements.txt  # requirements.txt 파일에 정의된 의존성 설치
+
+      # FastAPI 애플리케이션 실행 (FastAPI 앱을 실행하는 단계)
+      - name: Build FastAPI app
+        run: |
+          uvicorn app.main:app --reload  # FastAPI 애플리케이션을 실행 (개발 모드로 --reload 옵션 사용)
+
+```
+📐 AI CI 파이프라인 다이어그램 (개념 흐름)
+```
+
++--------------------------+
+|      GitHub Push         |
+| (main branch push event) |
++--------------------------+
+            |
+            v
++--------------------------+
+|   GitHub Actions Trigger |
++--------------------------+
+            |
+            v
++--------------------------+
+|   Checkout Repository    |
+|  (Checkout Source Code)  |
++--------------------------+
+            |
+            v
++--------------------------+
+|    Set up Python         |
+| (Set up Python 3.9)      |
++--------------------------+
+            |
+            v
++--------------------------+
+| Set environment variables|
+|   (Set environment vars) |
++--------------------------+
+            |
+            v
++--------------------------+
+| Install Dependencies     |
+|   (pip install)          |
++--------------------------+
+            |
+            v
++--------------------------+
+|   Build FastAPI App      |
+|   (uvicorn run)          |
++--------------------------+
+            |
+            v
++--------------------------+
+|    CI Pipeline End       |
+| (FastAPI app running)    |
++--------------------------+
+
+```
+
+📐 AI CI 빌드 후 결과물(app폴더 내부 파일들)
+```
+my-fastapi-app/
+  ├── app/
+  │   ├── __init__.py             # FastAPI 애플리케이션 초기화 파일
+  │   ├── main.py                 # 애플리케이션의 진입점
+  │   ├── api/                    # API 관련 모듈들
+  │   ├── models/                 # 데이터 모델
+  │   └── services/               # 서비스 관련 로직
+  ├── requirements.txt            # 애플리케이션의 의존성 목록
+  ├── fastapi-app.tar.gz          # 애플리케이션 압축 파일 (배포용)
+  ├── Dockerfile                  # Docker 빌드를 위한 파일 (선택적)
+  └── README.md                   # 애플리케이션 설명
+```
+
+
+<!-- 실제 이미지 경로로 아래를 수정해 주세요 -->
+<!-- ![CI 아키텍처 다이어그램](../path/to/ci-diagram.png) -->
+
 ---
 
 📊 추가 자료 (선택)
@@ -128,10 +359,11 @@ jobs:
 
 ## 📌 배포 전략 요약
 
-GitHub에 push된 소스를 자동으로 빌드하고, 아티팩트를 생성하는 **CI 파이프라인**을 구성합니다.
+GitHub main브랜치에 P&R 요청 된 소스를 자동으로 빌드하고, 아티팩트를 생성하는 프로세스를 자동화하였습니다.
 
-- CodeDeploy 또는 EC2에 수동 배포 전 단계까지 자동화
-- 아직 완전 자동 배포는 아니지만, 빌드 과정의 자동화로 일관성과 반복성 확보
+자동화된 빌드 시스템을 통해 코드 변경사항을 실시간으로 검증하고, 아티팩트가 안정적으로 생성되는 환경을 구축하였으며, 빌드 과정에서의 일관성과 반복 가능성을 확보하였습니다. 
+
+향후 배포 자동화로의 확장을 계획하고 있습니다.
 
 ---
 
@@ -149,83 +381,7 @@ GitHub에 push된 소스를 자동으로 빌드하고, 아티팩트를 생성하
 |-----------|------|
 | **GitHub Actions** | CI 워크플로우 실행 트리거 (push, PR 등) |
 | **`.github/workflows/ci.yml`** | 빌드/테스트/압축 자동화 설정 파일 |
-| **빌드 결과물 (ZIP)** | S3 업로드 또는 수동 배포를 위한 아티팩트 |
-| **IAM 사용자 + 정책** | GitHub에서 S3 업로드 가능한 권한 설정 |
-| **S3 (선택)** | 배포 파일을 저장하는 저장소 (CodeDeploy 연동 가능) |
-
----
-
-## 🔧 GitHub Actions 워크플로우 예시 (`ci.yml`)
-
-```yaml
-name: CI Pipeline
-
-on:
-  push:
-    branches: [ main ]
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-    - name: Checkout repository
-      uses: actions/checkout@v3
-
-    - name: Set up JDK
-      uses: actions/setup-java@v3
-      with:
-        java-version: '17'
-        distribution: 'temurin'
-
-    - name: Build Spring Boot App
-      run: ./gradlew build
-
-    - name: Archive JAR
-      run: zip -r build-artifact.zip build/libs/
-
-    - name: Upload to S3 (optional)
-      uses: jakejarvis/s3-sync-action@master
-      with:
-        args: --acl public-read --follow-symlinks
-      env:
-        AWS_S3_BUCKET: ${{ secrets.AWS_S3_BUCKET }}
-        AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-        AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        AWS_REGION: ap-northeast-2
-        SOURCE_DIR: "./"
-        DEST_DIR: "build/"
-```
-
-## 🔒 IAM 권한 정책 예시 (S3 업로드용)
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Action": ["s3:PutObject", "s3:PutObjectAcl"],
-      "Resource": "arn:aws:s3:::my-deploy-artifacts-bucket/*"
-    }
-  ]
-}
-```
-
-## 📐 아키텍처 다이어그램 (CI 단계)
-
-> GitHub Actions를 통한 빌드 및 S3 업로드의 흐름
-```
-[ GitHub Push ]
-      ↓
-[ GitHub Actions (CI) ]
-      ↓
-[ ZIP 파일 생성 ]
-      ↓
-[ S3 버킷 업로드 ] ← (선택 사항)
-```
-<!-- 실제 이미지 경로로 아래를 수정해 주세요 -->
-![CI 아키텍처 다이어그램](../path/to/ci-diagram.png)
+| **빌드 결과물 (ZIP)** | 수동 배포를 위한 아티팩트 |
 
 ---
 
@@ -236,12 +392,4 @@ jobs:
 - 테스트 자동화 미도입 시 CI의 효과가 반감될 수 있음
 
 ---
-
-## 📄 제출 항목 예시
-
-- `.github/workflows/ci.yml` 워크플로우 코드
-- IAM 사용자 이름 및 권한 문서
-- S3 버킷 정책 예시
-- 빌드된 결과물 구조
-- CI 아키텍처 다이어그램
 
