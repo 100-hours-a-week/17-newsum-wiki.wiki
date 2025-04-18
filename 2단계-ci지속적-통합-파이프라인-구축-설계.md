@@ -49,7 +49,6 @@ Azure DevOps | 강력한 보안, 배포 자동화, 전체 개발 파이프라�
 | **Build (Spring)** | `./gradlew build` 수행 (React는 사전 빌드 or 별도 단계로 분리 가능) |
 | **Test (선택적)** | 향후 단위 테스트, 통합 테스트 도입 예정 |
 | **Archive** | 빌드된 `.jar` 또는 `zip` 파일 생성 |
-| **Upload to S3** | 선택적으로 S3에 업로드하여 CodeDeploy 연동 (3단계에서 사용) |
 
 ---
 
@@ -59,40 +58,50 @@ Azure DevOps | 강력한 보안, 배포 자동화, 전체 개발 파이프라�
 name: CI Pipeline
 
 on:
-  push:
-    branches: [ main ]
+  pull_request:
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
+      # 소스코드 체크아웃
       - name: Checkout repository
         uses: actions/checkout@v3
 
+      # JDK 셋업
       - name: Set up JDK 17
         uses: actions/setup-java@v3
         with:
           java-version: '17'
           distribution: 'temurin'
 
+      # 환경 변수 설정
+      - name: Set environment variables
+        run: |
+          echo "DB_URL=${{ secrets.DB_URL }}" >> $GITHUB_ENV
+          echo "DB_USERNAME=${{ secrets.DB_USERNAME }}" >> $GITHUB_ENV
+          echo "DB_PASSWORD=${{ secrets.DB_PASSWORD }}" >> $GITHUB_ENV
+
+      # application.yml 파일 생성
+      - name: Create application.yml
+        run: |
+          echo "spring:" > src/main/resources/application.yml
+          echo "  datasource:" >> src/main/resources/application.yml
+          echo "    url: ${DB_URL}" >> src/main/resources/application.yml
+          echo "    username: ${DB_USERNAME}" >> src/main/resources/application.yml
+          echo "    password: ${DB_PASSWORD}" >> src/main/resources/application.yml
+
+      # 스프링 빌드 후 .jar 파일 생성
       - name: Build Spring App
         run: ./gradlew build
 
+      # .jar 파일 아카이브
       - name: Archive JAR
         run: zip -r backend-artifact.zip build/libs/
 
-      - name: Upload to S3
-        uses: jakejarvis/s3-sync-action@master
-        with:
-          args: --acl public-read --follow-symlinks
-        env:
-          AWS_S3_BUCKET: ${{ secrets.AWS_S3_BUCKET }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          AWS_REGION: ap-northeast-2
-          SOURCE_DIR: "./"
-          DEST_DIR: "build/"
 ```
 📐 CI 파이프라인 다이어그램 (개념 흐름)
 ```
@@ -103,8 +112,6 @@ jobs:
 [ Gradle Build (.jar 생성) ]
       ↓
 [ zip 압축 ]
-      ↓
-[ S3 업로드 (선택적) ]
 ```
 ---
 
@@ -115,7 +122,7 @@ jobs:
 
 - 향후 Lint, Test, Code Coverage 툴(PMD, JUnit 등) 연동 예정
 
-> ✨ 다음 단계(3단계)에서는 CI 결과물(S3 저장 ZIP)을 기반으로 EC2에 자동 배포(CD) 하는 파이프라인을 구성할 예정입니다.
+> ✨ 다음 단계(3단계)에서는 CI 결과물(ZIP)을 기반으로 EC2에 자동 배포(CD) 하는 파이프라인을 구성할 예정입니다.
 ---
 <br/>
 
@@ -124,15 +131,15 @@ jobs:
 GitHub에 push된 소스를 자동으로 빌드하고, 아티팩트를 생성하는 **CI 파이프라인**을 구성합니다.
 
 - CodeDeploy 또는 EC2에 수동 배포 전 단계까지 자동화
-- 아직 완전 자동 배포는 아니지만, **빌드 과정의 자동화로 일관성과 반복성 확보**
+- 아직 완전 자동 배포는 아니지만, 빌드 과정의 자동화로 일관성과 반복성 확보
 
 ---
 
 ## 🎯 도입 목적 (Why)
 
-- 수작업 빌드 과정에서의 **실수 제거**
-- 팀원 간 협업 시 **코드 통합의 자동 검증 및 테스트** 가능
-- 배포 자동화(CD) 이전에 **코드 품질과 빌드 신뢰성 확보**
+- 수작업 빌드 과정에서의 실수 방지
+- 팀원 간 협업 시 코드 통합의 자동 검증 및 테스트 가능
+- 배포 자동화(CD) 이전에 코드 품질과 빌드 신뢰성 확보
 
 ---
 
