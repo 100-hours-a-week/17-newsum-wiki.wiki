@@ -1,7 +1,7 @@
 # 2단계 – CI (Continuous Integration) 파이프라인 구축 설계
 
 
-## 🔧 1. CI 도입 필요성 및 CI도구 선정 이유
+## 1. CI 도입 필요성 및 CI도구 선정 이유
 
 ### CI 도입 필요성
 - 현재 수작업 빌드 과정에서 인적 오류로 인해 버전 불일치, 의존성 누락 등 실수 발생 빈도 증가
@@ -35,33 +35,105 @@ Azure DevOps | 강력한 보안, 배포 자동화, 전체 개발 파이프라�
 
 ---
 
-## 🔧 2. CI 파이프라인 설계
-
+## 2. CI 파이프라인 설계
+### 2-1. 브랜치별 CI 설계
 **CI 트리거 조건:**
-- main 브랜치에 PR 요청 되었을 때 자동 실행
+- dev 또는 main 브랜치에 PR 요청 되었을 때 자동 실행
 
-**단계별 구성:**
+브랜치 | 목적 | CI 트리거 | 검사 항목
+-- | -- | -- | --
+feature/* | 기능 개발 | 없음 | X
+dev | 통합 테스트 | PR to dev | Lint, Unit Test
+main | 운영 배포 전 검증 | PR to main | 환경 설정 검사, 보안 검사, 테스트 커버리지, 통합 테스트, 빌드, 스모크 테스트
 
+**dev 브랜치 (통합용 PR)**
+
+- **정적 분석 단계**: 코드 스타일 검사
+    - FE: ESLint
+    - BE: Checkstyle
+    - AI: black, pylint
+- **단위 테스트 단계**: 유닛 테스트
+    - FE: Jest (React Testing Library 포함 가능)
+    - BE: JUnit5
+    - AI: pytest
+- **빌드 단계**: dev VPC 없음, 생략
+- **산출물 저장**: 미사용
+
+**main 브랜치 (운영 배포 전 최종 검증)**
+
+- **1. 환경 설정 누락 검사**
+    - `.env.prod`, `application-prod.yml`, `secrets` 파일 존재 여부
+    - 각 서비스별 명령어 또는 쉘 스크립트로 검사
+- **2. 보안 취약점 검사**
+    - FE: `npm audit --audit-level=high`
+    - BE: OWASP Dependency-Check, `./gradlew dependencyCheckAnalyze`
+    - AI: `pip-audit` 또는 `safety check`
+- **3. 테스트 커버리지 검사**
+    - FE: `jest --coverage` → 80% 이상
+    - BE: `jacoco` 설정으로 80% 이상
+    - AI: `pytest --cov` 기준 80% 이상
+- **4. 통합 테스트**
+    - FE ↔ BE API 연동 테스트 (mock 또는 test server)
+    - BE ↔ DB, AI 연동 테스트 (FastAPI ↔ PostgreSQL ↔ 모델 연동)
+- **5. 최종 빌드 단계**
+    - FE: `npm run build` → `./build` 디렉토리 생성
+    - BE: `./gradlew build` → `build/libs/*.jar` 생성
+    - AI: 모델 서버용 스크립트 또는 Docker 빌드
+- **6. 스모크 테스트**
+    - 빌드된 서버 또는 정적 파일을 로컬로 띄운 뒤 `curl` 등으로 응답 확인
+- **7. 산출물 보관 (선택)**
+    - GitHub Actions의 `actions/upload-artifact` 사용 가능
+
+
+### 2-2. 단계별 구성 요약:
+
+**dev 브랜치**
 | 단계 | 설명 |
 |------|------|
 | **Checkout** | GitHub 저장소에서 소스코드 클론 |
+| **Test** | 정적 분석 단계, 단위 테스트 도입 |
 | **Build** | 애플리케이션의 빌드를 수행 |
-| **Test (추후 도입)** | 향후 단위 테스트, 통합 테스트 도입 예정 |
 | **Archive** | 빌드된 `.jar` 또는 `zip` 파일 생성 |
 
+**main 브랜치**
+| 단계 | 설명 |
+|------|------|
+| **Checkout** | GitHub 저장소에서 소스코드 클론 |
+| **Test** | 환경 설정 누락 검사, 보안 취약점 검사, 테스트 커버리지 검사, 통합 테스트, 스모크 테스트 도입 |
+| **Build** | 애플리케이션의 빌드를 수행 |
+| **Archive** | 빌드된 `.jar` 또는 `zip` 파일 생성 |
 ---
 
-## 📄 3. 파이프라인 구성 명세 
+## 3. 파이프라인 구성 명세 
+### 레포별 브랜치 검사 방식 상세 비교
 
-### 3-1. 프론트엔드 (.github/workflows/ci.yml)
+**dev 브랜치**
+항목 | FE (React) | BE (Spring Boot) | AI (FastAPI/모델)
+-- | -- | -- | --
+정적 분석 | ESLint(eslint) | Checkstyle(checkstyleMain) | pylint(pylint .)
+유닛 테스트 | Jest(jest) | JUnit(./gradlew test) | pytest(pytest)
 
+
+**main 브랜치**
+항목 | FE (React) | BE (Spring Boot) | AI (FastAPI/모델)
+-- | -- | -- | --
+환경 설정 검사 | .env.prod 존재 여부 | application-prod.yml, secrets | .env.prod, 모델 경로 등
+보안 검사 | npm audit | dependencyCheck, OWASP | pip-audit, safety
+커버리지 검사 | jest --coverage | jacoco 리포트 | pytest --cov
+통합 테스트 | FE ↔ BE API 통신 확인 (mock) | DB / AI API와 연동 | AI API 호출 결과, DB 저장 여부
+최종 빌드 | npm run build → build/ 폴더 생성 | ./gradlew build → jar 파일 생성 | FastAPI 실행 스크립트 or Docker 이미지 생성
+스모크 테스트 | npx serve 후 curl로 상태 확인 | java -jar 실행 후 /actuator/health 등 확인 | python main.py 후 /health, /predict 호출 등
+
+
+### 3-1. 프론트엔드 
+**dev 브랜치(.github/workflows/dev-ci.yml)**
 ```yaml
 name: React CI Pipeline
-# 메인 브랜치에 P&R 요청 시 트리거
+# dev 브랜치로 Pull Request 생성 시 CI 파이프라인 실행
 on:
   pull_request:
     branches:
-      - main
+      - dev
 
 jobs:
   build:
@@ -86,7 +158,21 @@ jobs:
 
       # 의존성 설치
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+
+      # [정적 분석] 코드 스타일/문법 검사
+      # - 도구: ESLint
+      # - 목적: 팀 코딩 컨벤션 유지, 오류 예방
+      # - 실패 시: 에러 라인과 사유 출력, 머지 차단
+      - name: Run ESLint (Style & Syntax Check)
+        run: npm run lint
+
+      # [유닛 테스트] 기능 단위 테스트
+      # - 도구: Jest
+      # - 목적: 컴포넌트 및 함수 단위 로직 검증
+      # - 실패 시: 어떤 테스트가 실패했는지 로그 출력
+      - name: Run Unit Tests (Jest)
+        run: npm run test
 
       # 리액트 앱 빌드
       - name: Build React app
@@ -94,45 +180,64 @@ jobs:
 
 ```
 
-📐 프론트엔드 CI 파이프라인 다이어그램 (개념 흐름)
-```
-+--------------------------+
-|      GitHub P&R         |
-| (main branch P&R event) |
-+--------------------------+
-            |
-            v
-+--------------------------+
-|   GitHub Actions Trigger |
-+--------------------------+
-            |
-            v
-+--------------------------+
-|   Checkout Repository    |
-|  (Checkout Source Code)  |
-+--------------------------+
-            |
-            v
-+--------------------------+
-|    Set up Node.js        |
-|  (Set up Node.js 16)     |
-+--------------------------+
-            |
-            v
-+--------------------------+
-| Install Dependencies     |
-|   (npm install)          |
-+--------------------------+
-            |
-            v
-+--------------------------+
-|    Build React App       |
-|   (npm run build)        |
-+--------------------------+
+**main 브랜치(.github/workflows/main-ci.yml)**
+```yaml
+name: FE MAIN CI
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  fe-main-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Install Dependencies
+        run: npm ci
+
+      # 환경 설정 누락 검사
+      - name: Check .env.main existence
+        run: |
+          if [ ! -f .env.main ]; then
+            echo ".env.main is missing"; exit 1
+          fi
+
+      # 보안 검사
+      - name: Run Security Audit
+        run: npm audit --audit-level=high
+
+      # 커버리지 + 유닛 테스트
+      - name: Run Tests with Coverage
+        run: npm run test -- --coverage
+
+      # 통합 테스트
+      - name: Run Integration Tests
+        run: npm run test:integration
+
+      # 최종 빌드
+      - name: Build App
+        run: npm run build
+
+      # 스모크 테스트
+      - name: Smoke Test (serve build)
+        run: |
+          npx serve -s build &
+          sleep 3
+          curl -f http://localhost:3000 || exit 1
 
 ```
 
-📐 프론트엔드 CI 빌드 후 결과물(build내부 파일들)
+
+* 프론트엔드 CI 빌드 후 결과물(build내부 파일들)
 ```
 my-react-app/
   ├── build/
@@ -150,15 +255,15 @@ my-react-app/
   
 ```
 
-### 3-2. 백엔드 (.github/workflows/ci.yml)
-
+### 3-2. 백엔드
+**dev 브랜치(.github/workflows/dev-ci.yml)**
 ```yaml
 name: CI Pipeline
-
+# dev 브랜치로 Pull Request 생성 시 CI 파이프라인 실행
 on:
   pull_request:
     branches:
-      - main
+      - dev
 
 jobs:
   build:
@@ -192,6 +297,20 @@ jobs:
           echo "    username: ${DB_USERNAME}" >> src/main/resources/application.yml
           echo "    password: ${DB_PASSWORD}" >> src/main/resources/application.yml
 
+      # [정적 분석] 코드 스타일 검사
+      # - 도구: Checkstyle
+      # - 목적: Java Style Guide 위반 여부 확인
+      # - 실패 시: 위반 파일 및 줄 번호 출력
+      - name: Run Checkstyle (Static Analysis)
+        run: ./gradlew checkstyleMain
+
+      # [유닛 테스트] 서비스 로직 테스트
+      # - 도구: JUnit
+      # - 목적: 핵심 로직, 서비스 계층의 동작 검증
+      # - 실패 시: 테스트 이름, 실패 사유 출력
+      - name: Run Unit Tests (JUnit)
+        run: ./gradlew test
+
       # 스프링 빌드 후 .jar 파일 생성
       - name: Build Spring App
         run: ./gradlew build
@@ -201,18 +320,64 @@ jobs:
         run: zip -r backend-artifact.zip build/libs/
 
 ```
-📐 백엔드 CI 파이프라인 다이어그램 (개념 흐름)
-```
-[ GitHub Push ]
-      ↓
-[ GitHub Actions ]
-      ↓
-[ Gradle Build (.jar 생성) ]
-      ↓
-[ zip 압축 ]
+
+**main 브랜치(.github/workflows/main-ci.yml)**
+```yaml
+name: BE MAIN CI
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  be-main-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Set up JDK
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+
+      - name: Grant execute permission for Gradle
+        run: chmod +x ./gradlew
+
+      # 환경 설정 누락 검사
+      - name: Check application-main.yml
+        run: |
+          if [ ! -f src/main/resources/application-main.yml ]; then
+            echo "Missing application-main.yml"; exit 1
+          fi
+
+      # 보안 취약점 검사
+      - name: Run OWASP Dependency Check
+        run: ./gradlew dependencyCheckAnalyze
+
+      # 커버리지 + 유닛 테스트
+      - name: Run Unit Tests with Coverage
+        run: ./gradlew test jacocoTestReport
+
+      # 통합 테스트
+      - name: Run Integration Tests
+        run: ./gradlew integrationTest
+
+      # 빌드
+      - name: Build JAR
+        run: ./gradlew build
+
+      # 스모크 테스트
+      - name: Smoke Test (Jar)
+        run: |
+          java -jar build/libs/*.jar &
+          sleep 5
+          curl -f http://localhost:8080/actuator/health || exit 1
+
 ```
 
-📐 백엔드 CI 빌드 후 결과물(build 내부 .jar 파일)
+* 백엔드 CI 빌드 후 결과물(build 내부 .jar 파일)
 ```
 my-spring-app/
   ├── build/
@@ -226,17 +391,17 @@ my-spring-app/
 ```
 
 
-### 3-3. AI (.github/workflows/ci.yml)
-
+### 3-3. AI 
+**dev 브랜치(.github/workflows/dev-ci.yml)**
 ```yaml
 
 name: FastAPI CI Pipeline
 
-# main 브랜치로 푸시 또는 main 브랜치로 Pull Request 생성 시 CI 파이프라인 실행
+# dev 브랜치로 Pull Request 생성 시 CI 파이프라인 실행
 on:
   pull_request:
     branches:
-      - main  # main 브랜치로 Pull Request가 생성될 때 파이프라인 실행
+      - dev
 
 jobs:
   build:
@@ -247,11 +412,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v3  # GitHub Actions에서 리포지토리 소스 코드 체크아웃
 
-      # Python 3.9 환경 설정 (FastAPI는 Python 3.9 이상 필요)
+      # Python 3.11 환경 설정 (FastAPI는 Python 3.11 이상 필요)
       - name: Set up Python
         uses: actions/setup-python@v3
         with:
-          python-version: '3.9'  # FastAPI 애플리케이션을 빌드하고 실행할 Python 버전 설정
+          python-version: '3.11'  # FastAPI 애플리케이션을 빌드하고 실행할 Python 버전 설정
 
       # 환경 변수 설정
       - name: Set environment variables
@@ -268,64 +433,89 @@ jobs:
           python -m pip install --upgrade pip  # pip 업그레이드
           pip install -r requirements.txt  # requirements.txt 파일에 정의된 의존성 설치
 
+      # [포맷 검사] 코드 포맷 확인
+      # - 도구: black
+      # - 목적: 자동 포맷 기준 위반 여부 확인
+      # - 실패 시: 자동 수정이 필요한 부분 안내
+      - name: Check Code Format (black)
+        run: black --check .
+
+      # [정적 분석] 코드 품질 및 리팩토링 포인트
+      # - 도구: pylint
+      # - 목적: 변수명, 사용 안되는 코드, 구조 점검
+      # - 실패 시: 점수 기반 경고 (PR 막진 않음)
+      - name: Run Static Analysis (pylint)
+        run: pylint . || true
+
+      # [유닛 테스트] 기능 API 테스트
+      # - 도구: pytest
+      # - 목적: FastAPI 로직의 정확성 확인
+      # - 실패 시: 실패 테스트, 예외 출력
+      - name: Run Unit Tests (pytest)
+        run: pytest
+
       # FastAPI 애플리케이션 실행 (FastAPI 앱을 실행하는 단계)
       - name: Build FastAPI app
         run: |
           uvicorn app.main:app --reload  # FastAPI 애플리케이션을 실행 (개발 모드로 --reload 옵션 사용)
 
 ```
-📐 AI CI 파이프라인 다이어그램 (개념 흐름)
+
+**main 브랜치(.github/workflows/main-ci.yml)**
+```yaml
+name: AI MAIN CI
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  ai-main-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # 환경 설정 검사
+      - name: Check .env.main file
+        run: |
+          if [ ! -f .env.main ]; then
+            echo ".env.main is missing"; exit 1
+          fi
+
+      # 보안 취약점 검사
+      - name: Run pip-audit
+        run: pip-audit
+
+      # 커버리지 + 테스트
+      - name: Run Tests with Coverage
+        run: pytest --cov=app tests/
+
+      # 통합 테스트
+      - name: Run Integration Tests
+        run: pytest tests/integration/
+
+      # 최종 빌드 (옵션 – Dockerizing 또는 FastAPI 실행)
+      - name: Run FastAPI for smoke test
+        run: |
+          uvicorn app.main:app --host 0.0.0.0 --port 8000 &
+          sleep 5
+          curl -f http://localhost:8000/health || exit 1
+
 ```
 
-+--------------------------+
-|      GitHub Push         |
-| (main branch push event) |
-+--------------------------+
-            |
-            v
-+--------------------------+
-|   GitHub Actions Trigger |
-+--------------------------+
-            |
-            v
-+--------------------------+
-|   Checkout Repository    |
-|  (Checkout Source Code)  |
-+--------------------------+
-            |
-            v
-+--------------------------+
-|    Set up Python         |
-| (Set up Python 3.9)      |
-+--------------------------+
-            |
-            v
-+--------------------------+
-| Set environment variables|
-|   (Set environment vars) |
-+--------------------------+
-            |
-            v
-+--------------------------+
-| Install Dependencies     |
-|   (pip install)          |
-+--------------------------+
-            |
-            v
-+--------------------------+
-|   Build FastAPI App      |
-|   (uvicorn run)          |
-+--------------------------+
-            |
-            v
-+--------------------------+
-|    CI Pipeline End       |
-| (FastAPI app running)    |
-+--------------------------+
-
-```
-
-📐 AI CI 빌드 후 결과물(app폴더 내부 파일들)
+* AI CI 빌드 후 결과물(app폴더 내부 파일들)
 ```
 my-fastapi-app/
   ├── app/
@@ -340,24 +530,24 @@ my-fastapi-app/
   └── README.md                   # 애플리케이션 설명
 ```
 
+---
 
-<!-- 실제 이미지 경로로 아래를 수정해 주세요 -->
-<!-- ![CI 아키텍처 다이어그램](../path/to/ci-diagram.png) -->
+## 4. CI 파이프라인 다이어그램
+![mvp-CI 파이프라인 다이어그램 drawio (2)](https://github.com/user-attachments/assets/e7656e30-ecab-4c5c-9e30-595a00c1a605)
+
 
 ---
 
-📊 추가 자료 (선택)
+## 5. 추가 자료 (선택)
 - CI 도입 전: 빌드 실패 1~2회/주 발생, 수작업 누락 3건 이상
 
 - CI 도입 후: PR 시 빌드 자동 실행 → 코드 오류 조기 발견 가능
 
-- 향후 Lint, Test, Code Coverage 툴(PMD, JUnit 등) 연동 예정
 
-> ✨ 다음 단계(3단계)에서는 CI 결과물(ZIP)을 기반으로 EC2에 자동 배포(CD) 하는 파이프라인을 구성할 예정입니다.
+> 다음 단계(3단계)에서는 CI 결과물(ZIP)을 기반으로 EC2에 자동 배포(CD) 하는 파이프라인을 구성할 예정입니다.
 ---
-<br/>
 
-## 📌 배포 전략 요약
+## 6. 배포 전략 요약
 
 GitHub main브랜치에 P&R 요청 된 소스를 자동으로 빌드하고, 아티팩트를 생성하는 프로세스를 자동화하였습니다.
 
@@ -367,25 +557,7 @@ GitHub main브랜치에 P&R 요청 된 소스를 자동으로 빌드하고, 아�
 
 ---
 
-## 🎯 도입 목적 (Why)
-
-- 수작업 빌드 과정에서의 실수 방지
-- 팀원 간 협업 시 코드 통합의 자동 검증 및 테스트 가능
-- 배포 자동화(CD) 이전에 코드 품질과 빌드 신뢰성 확보
-
----
-
-## 🛠️ 구성 요소
-
-| 구성 요소 | 설명 |
-|-----------|------|
-| **GitHub Actions** | CI 워크플로우 실행 트리거 (push, PR 등) |
-| **`.github/workflows/ci.yml`** | 빌드/테스트/압축 자동화 설정 파일 |
-| **빌드 결과물 (ZIP)** | 수동 배포를 위한 아티팩트 |
-
----
-
-## ⚠️ 한계 및 리스크
+## 7. 한계 및 리스크
 
 - 아직 배포는 자동화되지 않음 (CD는 3단계에서 처리 예정)
 - EC2에 직접 복사하거나 수동 배포 필요
