@@ -534,7 +534,8 @@ my-fastapi-app/
 
 ## 4. CI 파이프라인 다이어그램
 
-![mvp-CI 아키텍처](https://github.com/user-attachments/assets/27db2542-19b5-407f-aab5-308eeae17d58)
+![mvp-CI 아키텍처 drawio](https://github.com/user-attachments/assets/2ec1c6ab-2a9a-4c79-af33-c4f56c591ae3)
+
 
 ![mvp-CI 파이프라인 다이어그램 drawio (2)](https://github.com/user-attachments/assets/e7656e30-ecab-4c5c-9e30-595a00c1a605)
 
