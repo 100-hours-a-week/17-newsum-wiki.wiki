@@ -1,104 +1,158 @@
-# 🟢 3단계 – CD (지속적 배포) 파이프라인 설계
+# 3단계: CD(지속적 배포) 파이프라인 설계서
 
-## 📌 배포 전략 요약
+## 1. CD 적용 범위 및 방식 결정
 
-- GitHub Actions에서 빌드된 아티팩트를 **S3에 업로드**한 후  
-  **AWS CodeDeploy**를 통해 EC2 인스턴스에 자동 배포
-- `appspec.yml`과 `deploy.sh`로 배포 실행 및 서비스 실행 제어
-- 배포 대상 EC2에는 **CodeDeploy Agent**가 설치되어 있어야 함
+### 적용 범위
 
----
+- **Dev VPC (Continuous Deployment)**  
+  - `feature` → `dev` 브랜치 PR 승인 및 merge 시  
+  - GitHub Actions로 Dev VPC 내 EC2 한 대에 자동 배포
+  - 개발자 테스트 전용 환경
 
-## 🎯 도입 목적 (Why)
+- **Prod VPC (Continuous Delivery + Blue-Green 배포)**  
+  - `dev` → `main` 브랜치 PR 승인 및 merge 시  
+  - Prod VPC 내 Blue 인스턴스에 배포 후 `/health` 체크 통과 시  
+  - ALB 타겟 그룹을 Blue로 전환하여 실서비스 운영
 
-- 수동 복사 및 서버 접속 없이 **자동으로 최신 코드 배포**
-- 실수 방지, 빠른 롤백, 일관성 확보
-- 향후 무중단 배포 전략으로 확장할 기반 마련
+### 배포 전략
 
----
+- **Blue-Green 배포**
+  - Prod VPC에 EC2 두 대 운영 (Green: 기존, Blue: 신규)
+  - ALB의 타겟 그룹을 전환해 트래픽을 Blue로 넘김
+  - Green은 보존하여 즉시 롤백 가능
 
-## 🛠️ 구성 요소
-
-| 구성 요소 | 설명 |
-|-----------|------|
-| **GitHub Actions** | 빌드 및 배포 자동화 |
-| **AWS CodeDeploy** | EC2에 아티팩트 배포 |
-| **S3** | 빌드 ZIP 아티팩트 저장소 |
-| **appspec.yml** | 파일 복사 경로, 후처리 스크립트 정의 |
-| **deploy.sh** | EC2 내에서 실행할 배포 명령 정의 |
-| **EC2 인스턴스** | CodeDeploy Agent 설치 필요 |
-| **IAM 역할들** | S3 접근, CodeDeploy 배포 허용 권한 필요 |
+- **전략 선택 이유**
+  - 4컷 만화 제공 서비스로 출퇴근/점심 시간에 트래픽 집중 예상
+  - 무중단 배포 및 롤백이 가능한 구조가 안정성에 유리
 
 ---
 
-## 🔧 GitHub Actions 내 CodeDeploy 단계 예시
+## 2. CD 파이프라인 설계
 
-```yaml
-- name: Deploy to EC2 via CodeDeploy
-  uses: webfactory/create-aws-codedeploy-deployment@v1
-  with:
-    application-name: my-codedeploy-app
-    deployment-group: my-deployment-group
-    deployment-config-name: CodeDeployDefault.OneAtATime
-    bundle-location: s3://my-deploy-artifacts-bucket/build/build-artifact.zip
-    region: ap-northeast-2
-    wait-until-deployed: true
-  env:
-    AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-    AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+### Dev VPC 흐름
+
+1. `dev` 브랜치 merge
+2. GitHub Actions 트리거
+3. EC2에 SSH 접속, 소스 pull 및 배포 스크립트 실행
+4. Spring Boot, FastAPI, React 재배포
+
+### Prod VPC 흐름
+
+1. `main` 브랜치 merge
+2. Blue 인스턴스에 배포
+3. `/health` 엔드포인트로 헬스 체크
+4. 통과 시 ALB 타겟 그룹을 Blue로 전환
+5. 실패 시 Green으로 롤백
+
+### 롤백 전략
+
+- 배포 전 `.jar`, `.py`, 정적 파일 백업
+- `/health` 실패 시 자동 또는 수동 롤백
+- ALB 타겟 그룹을 Green으로 다시 전환
+
+### 모니터링 방안
+
+- 헬스 체크 자동화 (`/health`)
+- 향후 CloudWatch + Slack 연동 계획
+
+---
+
+## 3. 파이프라인 구성 명세
+
+### 브랜치 및 배포 대상
+
+| 브랜치 | VPC 대상 | 배포 조건 |
+|--------|----------|-----------|
+| `dev` | Dev VPC | PR merge 시 자동 배포 |
+| `main` | Prod VPC | PR merge 시 Blue 인스턴스 배포 후 전환 |
+
+### 배포 스크립트 예시 (`deploy.sh`)
+
+```bash
+TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+pg_dump -U postgres -F c -f /home/ubuntu/db_backup_$TIMESTAMP.backup mydb
+
+pkill -f 'java.*spring'
+pkill -f 'uvicorn'
+
+cd /home/ubuntu/project
+git pull origin main
+./gradlew build
+
+nohup java -jar build/libs/app.jar &
+nohup uvicorn main:app --host 0.0.0.0 --port 8000 &
+
+cp -r frontend/build/* /var/www/html/
+curl -f http://localhost:8080/health || exit 1
 ```
 
-## 🗂️ `appspec.yml` 예시
+### ALB 전환 예시 (AWS CLI)
 
-```yaml
-version: 0.0
-os: linux
-files:
-  - source: /
-    destination: /home/ec2-user/app
-hooks:
-  AfterInstall:
-    - location: deploy.sh
-      timeout: 300
-      runas: ec2-user
-```
-## 📐 아키텍처 다이어그램 (CD 단계)
-
-> GitHub에서 Push → 빌드 ZIP → S3 업로드 → CodeDeploy 자동 배포
-```
-[ GitHub Push ] 
-      ↓
-[ GitHub Actions ] 
-      ↓
-[ S3에 ZIP 업로드 ] 
-      ↓
-[ AWS CodeDeploy ] 
-      ↓
-[ EC2 자동 배포 (appspec.yml + deploy.sh) ]
+```bash
+aws elbv2 modify-listener \
+  --listener-arn <ALB_LISTENER_ARN> \
+  --default-actions Type=forward,TargetGroupArn=<BLUE_TARGET_GROUP_ARN>
 ```
 
-<!-- 실제 이미지 경로로 수정 -->
-![CD 아키텍처 다이어그램](../path/to/deploy-diagram.png)
+`<ALB_LISTENER_ARN>`: 현재 운영 중인 ALB 리스너의 ARN 값
+
+`<BLUE_TARGET_GROUP_ARN>`: 새 버전(Blue 인스턴스)이 포함된 Target Group의 ARN
+
+이 명령어는 운영 중인 ALB 리스너가 참조하는 타겟 그룹을 기존 Green에서 새 Blue로 전환하여 실사용자 트래픽을 넘기는 역할을 한다.
+
+### 보안 및 시크릿 관리
+
+- **GitHub Secrets에 저장된 항목**
+  - `EC2_KEY`: 배포 대상 EC2에 SSH 접속하기 위한 개인 키
+  - `EC2_HOST`: 배포 대상 EC2의 공인 IP 또는 도메인
+  - `DB_USER`, `DB_PASSWORD`: 데이터베이스 접속 정보
+  - 기타 API Key, S3 자격 증명 등도 GitHub Secrets를 통해 관리
+
+- **EC2 내부의 시크릿 관리 방식**
+  - `.env` 파일에 민감 정보를 저장하여 서비스에서 로드
+  - 또는 AWS Systems Manager Parameter Store, Secrets Manager를 통해
+    - 배포 시점에 안전하게 주입
+    - GitHub Actions에서 AWS CLI를 통해 읽어올 수도 있음
 
 ---
 
-## ⚠️ 한계 및 리스크
+## 제출 항목
 
-- **무중단 배포가 아님** (단일 인스턴스 덮어쓰기 방식)
-- **EC2 장애 시 자동 복구 미적용** (Auto Scaling 없음)
-- `deploy.sh` 오류 발생 시 **배포 실패 가능**
+### CD 파이프라인 흐름도
 
----
+1. `feature` → `dev` 브랜치 PR 승인 및 merge → Dev VPC의 EC2에 자동 배포
+2. `dev` → `main` 브랜치 PR 승인 및 merge → Prod VPC의 Blue 인스턴스에 배포
+3. `/health` 체크 통과 시 → ALB 타겟 그룹을 Blue로 전환
+4. 실패 시 → Green 유지 및 롤백 수행
 
-## 📄 제출 항목 예시
+### CD 설계 설명서
 
-- `.github/workflows/deploy.yml` 또는 통합 `.yml` 파일
-- `appspec.yml` 구성 파일
-- `deploy.sh` 실행 스크립트
-- IAM 역할/정책 정의 문서
-- 배포 성공 로그 또는 캡처 이미지
-- 아키텍처 다이어그램
+- **배포 전략**: Blue-Green
+- **도입 목적**: 운영 중인 서비스의 무중단 배포 및 신속한 롤백
+- **기대 효과**:
+  - 서비스 중단 없는 운영 환경 전환
+  - 트래픽 집중 시간대에도 안정적 배포 가능
+- **구성 요소**:
+  - Dev VPC: 개발 테스트용 EC2 인스턴스 1대
+  - Prod VPC: 운영 환경용 EC2 인스턴스 2대 (Blue / Green)
+  - ALB를 통한 트래픽 제어 및 헬스 체크 기반 전환
 
----
+### 설정 및 스크립트 명세
 
-> 💡 다음 단계에서는 **Blue-Green 또는 Canary 배포**로 확장 가능한 구조를 설계할 예정입니다.
+- **GitHub Actions**
+  - `dev` 브랜치에 merge 시 Dev VPC 배포 트리거
+  - `main` 브랜치에 merge 시 Prod VPC의 Blue 인스턴스 배포 트리거
+
+- **배포 스크립트 (deploy.sh)**
+  - 서비스 종료
+  - 소스코드 Pull → 빌드
+  - 서비스 재기동 (Spring Boot, FastAPI, React 정적 파일 복사)
+  - `/health` API 호출로 상태 확인
+  - 실패 시 `exit 1` 처리 → 롤백 트리거
+
+- **ALB 전환 명령어**
+  ```bash
+  aws elbv2 modify-listener \
+    --listener-arn <ALB_LISTENER_ARN> \
+    --default-actions Type=forward,TargetGroupArn=<BLUE_TARGET_GROUP_ARN>
+  ```
