@@ -91,6 +91,575 @@ Green이 스테이징 환경의 역할을 한다고 생각하였고,
 
 ## 3. 파이프라인 구성 명세
 
+### 3-1. 프론트엔드
+<details>
+  <summary>dev 브랜치(.github/workflows/dev-ci.yml)</summary>
+
+```yaml
+name: React CI Pipeline
+# dev 브랜치로 Pull Request 생성 시 CI 파이프라인 실행
+on:
+  pull_request:
+    branches:
+      - dev
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 소스코드 체크아웃
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # 노드 환경 설정(버전은 추후 변경 될 수 있음)
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '16'  # Set the node version used for your React app
+
+      # 환경변수 설정(내역은 변경 될 수 있음)
+      - name: Set environment variables
+        run: |
+          echo "REACT_APP_API_URL=${{ secrets.REACT_APP_API_URL }}" >> $GITHUB_ENV
+          echo "REACT_APP_ENVIRONMENT=${{ secrets.REACT_APP_ENVIRONMENT }}" >> $GITHUB_ENV
+
+      # 의존성 설치
+      - name: Install dependencies
+        run: npm ci
+
+      # [정적 분석] 코드 스타일/문법 검사
+      # - 도구: ESLint
+      # - 목적: 팀 코딩 컨벤션 유지, 오류 예방
+      # - 실패 시: 에러 라인과 사유 출력, 머지 차단
+      - name: Run ESLint (Style & Syntax Check)
+        run: npm run lint
+
+      # [유닛 테스트] 기능 단위 테스트
+      # - 도구: Jest
+      # - 목적: 컴포넌트 및 함수 단위 로직 검증
+      # - 실패 시: 어떤 테스트가 실패했는지 로그 출력
+      - name: Run Unit Tests (Jest)
+        run: npm run test
+
+      # 리액트 앱 빌드
+      - name: Build React app
+        run: npm run build
+
+      # 빌드된 리액트 앱을 아티팩트로 저장
+      - name: Upload React Build as Artifact
+        uses: actions/upload-artifact@v2
+        with:
+          name: react-build
+          path: ./build/
+
+```
+</details>
+
+<details>
+  <summary>main 브랜치(.github/workflows/main-ci.yml)</summary>
+
+```yaml
+
+name: FE MAIN CI
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  fe-main-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Install Dependencies
+        run: npm ci
+
+      # 환경 설정 누락 검사
+      - name: Check .env.main existence
+        run: |
+          if [ ! -f .env.main ]; then
+            echo ".env.main is missing"; exit 1
+          fi
+
+      # 보안 검사
+      - name: Run Security Audit
+        run: npm audit --audit-level=high
+
+      # 커버리지 + 유닛 테스트
+      - name: Run Tests with Coverage
+        run: npm run test -- --coverage
+
+      # 통합 테스트
+      - name: Run Integration Tests
+        run: npm run test:integration
+
+      # 최종 빌드
+      - name: Build App
+        run: npm run build
+
+      # 빌드된 파일을 아티팩트로 업로드
+      - name: Upload React Build Artifact
+        uses: actions/upload-artifact@v2
+        with:
+          name: react-build
+          path: ./build/
+
+
+
+```
+
+</details>
+
+### 3-2. 백엔드
+
+<details>
+  <summary>dev 브랜치(.github/workflows/dev-cicd.yml)</summary>
+
+```yaml
+
+name: Spring Boot CI/CD
+
+on:
+  pull_request:
+    branches:
+      - dev
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 백엔드 레포지토리 체크아웃
+      - name: Checkout Spring Boot Repository
+        uses: actions/checkout@v3
+        with:
+          repository: your-org/spring-boot-repo  # Spring Boot 레포지토리 주소
+
+      # GitHub 아티팩트 다운로드 (리액트 빌드)
+      - name: Download React Build Artifact
+        uses: actions/download-artifact@v2
+        with:
+          name: react-build
+
+      # 리액트 빌드 파일을 Spring Boot static 폴더로 복사
+      - name: Copy React Build to Spring Boot Static Folder
+        run: |
+          cp -r ./react-build/* ./src/main/resources/static/
+
+      # JDK 셋업 (스프링 부트 앱 빌드를 위해 설정)
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      # 환경 변수 설정
+      - name: Set environment variables
+        run: |
+          echo "DB_URL=${{ secrets.DB_URL }}" >> $GITHUB_ENV
+          echo "DB_USERNAME=${{ secrets.DB_USERNAME }}" >> $GITHUB_ENV
+          echo "DB_PASSWORD=${{ secrets.DB_PASSWORD }}" >> $GITHUB_ENV
+
+      # application.yml 파일 생성
+      - name: Create application.yml
+        run: |
+          echo "spring:" > src/main/resources/application.yml
+          echo "  datasource:" >> src/main/resources/application.yml
+          echo "    url: ${DB_URL}" >> src/main/resources/application.yml
+          echo "    username: ${DB_USERNAME}" >> src/main/resources/application.yml
+          echo "    password: ${DB_PASSWORD}" >> src/main/resources/application.yml
+
+      # [정적 분석] 코드 스타일 검사
+      - name: Run Checkstyle (Static Analysis)
+        run: ./gradlew checkstyleMain
+
+      # [유닛 테스트] 서비스 로직 테스트
+      - name: Run Unit Tests (JUnit)
+        run: ./gradlew test
+
+      # 스프링 부트 빌드 후 .jar 파일 생성
+      - name: Build Spring App
+        run: ./gradlew build
+
+      # .jar 파일 아카이브
+      - name: Archive JAR
+        run: zip -r backend-artifact.zip build/libs/
+
+      # 서버로 JAR 파일 전송
+      - name: Upload JAR to EC2
+        run: |
+          scp -o StrictHostKeyChecking=no $GITHUB_WORKSPACE/build/libs/*.jar ${{ secrets.REMOTE_USER }}@${{ secrets.REMOTE_HOST }}:${{ secrets.REMOTE_DIR }}/
+
+      # 기존 서버 종료
+      - name: Stop Existing Server on EC2
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.REMOTE_USER }}@${{ secrets.REMOTE_HOST }} "pkill -f $JAR_NAME || true"
+
+      # 백그라운드로 새 서버 실행
+      - name: Start New Server on EC2
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.REMOTE_USER }}@${{ secrets.REMOTE_HOST }} "nohup java -jar ${REMOTE_DIR}/$JAR_NAME > ${REMOTE_DIR}/server.log 2>&1 &"
+
+      # 배포 완료
+      - name: Deployment Complete
+        run: |
+          echo "배포 완료"
+
+```
+
+</details>
+
+<details>
+  <summary>main 브랜치(.github/workflows/main-cicd.yml)</summary>
+
+
+```yaml
+
+name: Spring Boot CI Pipeline with Blue-Green Deployment
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. 스프링 부트 레포지토리 체크아웃
+      - name: Checkout Spring Boot Repository
+        uses: actions/checkout@v3
+        with:
+          repository: your-org/spring-boot-repo  # Spring Boot 레포지토리 주소
+
+      # 2. 리액트 빌드 파일 아티팩트 다운로드
+      - name: Download React Build Artifact
+        uses: actions/download-artifact@v2
+        with:
+          name: react-build
+
+      # 3. 리액트 빌드 파일을 Spring Boot static 폴더로 복사
+      - name: Copy React Build to Spring Boot Static Folder
+        run: |
+          cp -r ./react-build/* ./src/main/resources/static/
+
+      # 4. AWS CLI 설정 (AWS 인증 정보 설정)
+      - name: Set up AWS CLI
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      # 5. EC2 인스턴스의 IP 가져오기 (Blue 환경)
+      - name: Get Blue Environment EC2 IP
+        id: blue_ip
+        run: |
+          BLUE_IP=$(aws ec2 describe-instances --filters "Name=tag:Environment,Values=Blue" --query "Reservations[].Instances[].PublicIpAddress" --output text)
+          echo "BLUE_IP=$BLUE_IP" >> $GITHUB_ENV
+
+      # 6. EC2 인스턴스의 IP 가져오기 (Green 환경)
+      - name: Get Green Environment EC2 IP
+        id: green_ip
+        run: |
+          GREEN_IP=$(aws ec2 describe-instances --filters "Name=tag:Environment,Values=Green" --query "Reservations[].Instances[].PublicIpAddress" --output text)
+          echo "GREEN_IP=$GREEN_IP" >> $GITHUB_ENV
+
+      # 7. JDK 셋업 (스프링 부트 앱 빌드를 위해 설정)
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      # 8. 스프링 부트 의존성 설치 및 빌드
+      - name: Build Spring App
+        run: ./gradlew build
+
+      # 9. 보안 취약점 검사
+      - name: Run OWASP Dependency Check
+        run: ./gradlew dependencyCheckAnalyze
+
+      # 10. 커버리지 + 유닛 테스트
+      - name: Run Unit Tests with Coverage
+        run: ./gradlew test jacocoTestReport
+
+      # 11. 통합 테스트
+      - name: Run Integration Tests
+        run: ./gradlew integrationTest
+
+      # 12. EC2 서버로 JAR 파일 전송 (Green 환경)
+      - name: Upload JAR to EC2 Green Environment
+        run: |
+          scp -o StrictHostKeyChecking=no $GITHUB_WORKSPACE/build/libs/*.jar ${{ secrets.REMOTE_USER }}@${{ env.GREEN_IP }}:${{ secrets.REMOTE_DIR }}/
+
+      # 13. Green 환경에서 새로운 서버 실행
+      - name: Start New Server on EC2 Green
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.REMOTE_USER }}@${{ env.GREEN_IP }} "nohup java -jar ${REMOTE_DIR}/$JAR_NAME > ${REMOTE_DIR}/server.log 2>&1 &"
+
+      # 14. ALB 트래픽을 Green 환경으로 전환
+      - name: Switch ALB Traffic to Green Environment
+        run: |
+          aws elbv2 modify-listener \
+            --listener-arn arn:aws:elasticloadbalancing:${{ secrets.AWS_REGION }}:123456789012:listener/app/my-load-balancer/50dc6c495c0c9188/ \
+            --default-actions Type=forward,TargetGroupArn=arn:aws:elasticloadbalancing:${{ secrets.AWS_REGION }}:123456789012:targetgroup/my-target-group-green/ \
+            --region ${{ secrets.AWS_REGION }}
+
+      # 15. 기존 서버 종료 (Blue 환경)
+      - name: Stop Existing Server on EC2 Blue
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.REMOTE_USER }}@${{ env.BLUE_IP }} "pkill -f $JAR_NAME || true"
+
+      # 16. Blue -> Green, Green -> Blue 태그 변경
+      - name: Switch EC2 Tags (Blue -> Green, Green -> Blue)
+        run: |
+          aws ec2 create-tags \
+            --resources $(aws ec2 describe-instances --filters "Name=tag:Environment,Values=Blue" --query "Reservations[].Instances[].InstanceId" --output text) \
+            --tags Key=Environment,Value=Green
+
+          aws ec2 create-tags \
+            --resources $(aws ec2 describe-instances --filters "Name=tag:Environment,Values=Green" --query "Reservations[].Instances[].InstanceId" --output text) \
+            --tags Key=Environment,Value=Blue
+
+      # 17. 배포 완료
+      - name: Deployment Complete
+        run: |
+          echo "배포 완료"
+
+
+```
+
+</details>
+
+### 3-3. AI
+
+<details>
+  <summary>dev 브랜치(.github/workflows/dev-cicd.yml)</summary>
+
+```yaml
+
+name: FastAPI CI/CD Pipeline
+
+on:
+  pull_request:
+    branches:
+      - dev
+
+jobs:
+  build:
+    runs-on: ubuntu-latest  # CI 파이프라인이 실행될 환경 (Ubuntu 최신 버전)
+
+    steps:
+      # GitHub 리포지토리에서 소스 코드 체크아웃
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # Python 3.11 환경 설정 (FastAPI는 Python 3.11 이상 필요)
+      - name: Set up Python
+        uses: actions/setup-python@v3
+        with:
+          python-version: '3.11'  # FastAPI 애플리케이션을 빌드하고 실행할 Python 버전 설정
+
+      # 환경 변수 설정
+      - name: Set environment variables
+        run: |
+          echo "DB_URL=${{ secrets.DB_URL }}" >> $GITHUB_ENV
+          echo "DB_USERNAME=${{ secrets.DB_USERNAME }}" >> $GITHUB_ENV
+          echo "DB_PASSWORD=${{ secrets.DB_PASSWORD }}" >> $GITHUB_ENV
+          echo "API_SECRET_KEY=${{ secrets.API_SECRET_KEY }}" >> $GITHUB_ENV
+
+      # 의존성 설치 (requirements.txt에 정의된 모든 패키지 설치)
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # 코드 포맷 검사
+      - name: Check Code Format (black)
+        run: black --check .
+
+      # 정적 분석 (pylint)
+      - name: Run Static Analysis (pylint)
+        run: pylint . || true
+
+      # 유닛 테스트
+      - name: Run Unit Tests (pytest)
+        run: pytest
+
+      # FastAPI 앱을 EC2에 배포하기 위한 준비
+      - name: Prepare Deployment to EC2
+        run: |
+          # SSH를 통해 EC2에 접속할 준비를 합니다.
+          echo "Preparing to deploy FastAPI app to EC2"
+
+      # EC2 서버로 FastAPI 애플리케이션 배포
+      - name: Deploy to EC2
+        run: |
+          # EC2에 접속하여 FastAPI 애플리케이션 실행
+          scp -o StrictHostKeyChecking=no -r . ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:${{ secrets.EC2_DEPLOY_DIR }}
+
+      # EC2 서버에서 FastAPI 애플리케이션 실행
+      - name: Start FastAPI on EC2
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} << 'EOF'
+            cd ${REMOTE_DIR}  # EC2에 복사한 디렉토리로 이동
+            pip install -r requirements.txt  # EC2에서 의존성 설치
+            nohup uvicorn app.main:app --host 0.0.0.0 --port 8000 > server.log 2>&1 &
+          EOF
+
+      # EC2에서 FastAPI 애플리케이션 상태 확인
+      - name: Verify FastAPI is running
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} "curl -f http://localhost:8000/health || exit 1"
+
+
+
+```
+
+</details>
+
+<details>
+  <summary>main 브랜치(.github/workflows/main-cicd.yml)</summary>
+
+
+```yaml
+
+name: FastAPI CI/CD Pipeline with Blue-Green Deployment
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest  # CI 파이프라인이 실행될 환경 (Ubuntu 최신 버전)
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v3
+        with:
+          python-version: '3.11'  # FastAPI 애플리케이션을 빌드하고 실행할 Python 버전 설정
+
+      - name: Set environment variables
+        run: |
+          echo "DB_URL=${{ secrets.DB_URL }}" >> $GITHUB_ENV
+          echo "DB_USERNAME=${{ secrets.DB_USERNAME }}" >> $GITHUB_ENV
+          echo "DB_PASSWORD=${{ secrets.DB_PASSWORD }}" >> $GITHUB_ENV
+          echo "API_SECRET_KEY=${{ secrets.API_SECRET_KEY }}" >> $GITHUB_ENV
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Check Code Format (black)
+        run: black --check .
+
+      - name: Run Static Analysis (pylint)
+        run: pylint . || true
+
+      # 유닛 테스트 실행
+      - name: Run Unit Tests (pytest)
+        run: pytest
+
+      # AI 관련 테스트 (파이프라인에 통합된 AI 테스트)
+      - name: Run Tests with Coverage
+        run: pytest --cov=app tests/
+
+      # 통합 테스트 실행 (AI 통합 테스트)
+      - name: Run Integration Tests
+        run: pytest tests/integration/
+
+      # AWS CLI 설정
+      - name: Set up AWS CLI
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      # Get Blue and Green EC2 IPs using tags
+      - name: Get Blue Environment EC2 IP
+        id: blue_ip
+        run: |
+          BLUE_IP=$(aws ec2 describe-instances --filters "Name=tag:Environment,Values=Blue" --query "Reservations[].Instances[].PublicIpAddress" --output text)
+          echo "BLUE_IP=$BLUE_IP" >> $GITHUB_ENV
+
+      - name: Get Green Environment EC2 IP
+        id: green_ip
+        run: |
+          GREEN_IP=$(aws ec2 describe-instances --filters "Name=tag:Environment,Values=Green" --query "Reservations[].Instances[].PublicIpAddress" --output text)
+          echo "GREEN_IP=$GREEN_IP" >> $GITHUB_ENV
+
+      # FastAPI 앱을 Green 환경에 배포
+      - name: Upload FastAPI app to EC2 Green Environment
+        run: |
+          scp -o StrictHostKeyChecking=no -r . ${{ secrets.EC2_USER }}@${{ env.GREEN_IP }}:${{ secrets.EC2_DEPLOY_DIR }}
+
+      # FastAPI 앱을 EC2 Green에서 실행
+      - name: Start FastAPI on EC2 Green
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.EC2_USER }}@${{ env.GREEN_IP }} << 'EOF'
+            cd ${REMOTE_DIR}  # EC2에 복사한 디렉토리로 이동
+            pip install -r requirements.txt  # EC2에서 의존성 설치
+            nohup uvicorn app.main:app --host 0.0.0.0 --port 8000 > server.log 2>&1 &
+          EOF
+
+      # ALB 트래픽을 Green 환경으로 전환
+      - name: Switch ALB Traffic to Green Environment
+        run: |
+          aws elbv2 modify-listener \
+            --listener-arn arn:aws:elasticloadbalancing:${{ secrets.AWS_REGION }}:123456789012:listener/app/my-load-balancer/50dc6c495c0c9188/ \
+            --default-actions Type=forward,TargetGroupArn=arn:aws:elasticloadbalancing:${{ secrets.AWS_REGION }}:123456789012:targetgroup/my-target-group-green/ \
+            --region ${{ secrets.AWS_REGION }}
+
+      # EC2 Blue 환경에서 기존 서버 종료
+      - name: Stop Existing Server on EC2 Blue
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.EC2_USER }}@${{ env.BLUE_IP }} "pkill -f app.main || true"
+
+      # EC2 태그 변경 (Blue -> Green, Green -> Blue)
+      - name: Switch EC2 Tags (Blue -> Green, Green -> Blue)
+        run: |
+          aws ec2 create-tags \
+            --resources $(aws ec2 describe-instances --filters "Name=tag:Environment,Values=Blue" --query "Reservations[].Instances[].InstanceId" --output text) \
+            --tags Key=Environment,Value=Green
+
+          aws ec2 create-tags \
+            --resources $(aws ec2 describe-instances --filters "Name=tag:Environment,Values=Green" --query "Reservations[].Instances[].InstanceId" --output text) \
+            --tags Key=Environment,Value=Blue
+
+      # FastAPI가 Green 환경에서 실행 중인지 확인
+      - name: Verify FastAPI is running
+        run: |
+          ssh -o StrictHostKeyChecking=no ${{ secrets.EC2_USER }}@${{ env.GREEN_IP }} "curl -f http://localhost:8000/health || exit 1"
+
+      # 배포 완료
+      - name: Deployment Complete
+        run: |
+          echo "배포 완료"
+
+
+```
+
+<details/>
+
+
 ### 브랜치 및 배포 대상
 
 | 브랜치 | VPC 대상 | 배포 조건 |
