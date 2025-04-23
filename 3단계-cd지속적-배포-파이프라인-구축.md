@@ -61,7 +61,8 @@ Green이 스테이징 환경의 역할을 한다고 생각하였고,
 
 ## 2. CD 파이프라인 설계
 
-![mvp-CD 아키텍처 drawio](https://github.com/user-attachments/assets/e923c3e5-5ac1-482d-a3de-5b26a1251334)
+![mvp-CD 최종아키텍처 drawio](https://github.com/user-attachments/assets/de5cc751-05c5-4628-ac63-76bb1604270e)
+
 
 ![mvp-CD 파이프라인 다이어그램 drawio](https://github.com/user-attachments/assets/d2244099-88a3-4777-b49c-88f3915468de)
 
