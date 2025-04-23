@@ -1,18 +1,24 @@
 # 📘 REST API 설계 사유 및 Best Practice 정리
 
+## 🔧 공통 URI 설계 규칙: /api 및 /v1의 목적
+
+- `/api`는 전체 프로젝트 내에서 웹 페이지용 URI와 API를 명확히 구분하기 위한 접두어입니다. 서버 내부 라우팅이나 SEO와 무관한 데이터 응답 경로임을 명시합니다.
+- `/v1`은 API 버전 관리를 위한 구조입니다. 추후 `v2`, `v3`로 확장될 수 있도록 하여 하위 호환성을 유지합니다.
+    - 예: 새로운 응답 구조, 파라미터 추가 등 변경 시 `/v2`로 분리하여 기존 API 영향 없이 확장 가능
+
 ---
 
 ### 📌 핵심 API별 설계 시나리오 및 이유
 
 | 기능 | Method | Endpoint | 설계 이유 및 설명 |
 | --- | --- | --- | --- |
-| 웹툰 Top 목록 조회 | `GET` | `/api/v1/webtoons/top` | 인기순으로 정렬된 상위 웹툰 목록 조회. 정적 정렬이므로 GET 사용, 캐싱 적용 용이 |
-| 메인 웹툰 목록 조회 | `GET` | `/api/v1/webtoons/main` | 홈 화면에 노출될 대표 웹툰 목록. 고정 순서 또는 큐레이션된 데이터 조회 |
-| 최근 웹툰 조회 | `GET` | `/api/v1/webtoons/recent` | 최신 등록된 웹툰을 정렬하여 제공. 시간 기준 정렬 적용 |
+| 웹툰 Top 목록 조회 | `GET` | `/api/v1/webtoons/top` | 인기순으로 정렬된 상위 웹툰 목록 조회. 가장 상단에 위치한 부분으로 빠르게 랜더링하기 위해 API분리 |
+| 메인 웹툰 목록 조회 | `GET` | `/api/v1/webtoons/main` | 홈 화면에 노출될 카테고리별 웹툰 목록 |
+| 최근 웹툰 조회 | `GET` | `/api/v1/webtoons/recent`  | 최근 본 웹툰 목록 조회. 사용자별 구분을 위해 분리 |
 | 사용자 프로필 수정 | `PATCH` | `/api/v1/users/profile` | 선택 필드 수정이므로 PATCH 사용. 전체 업데이트가 아니므로 PUT보다 적절함 |
-| 카카오 소셜 로그인 요청 | `POST` | `/api/v1/oauth2/authorization/kakao` | 외부 인증 서비스와의 연동 시작. redirect_uri를 통해 프론트로 콜백을 받음 |
-| 웹툰 기본 정보 조회 | `GET` | `/api/v1/webtoons/{webtoonId}` | 웹툰의 제목, 썸네일, 작가 등 기본 정보 반환 |
-| 웹툰 상세 구성 정보 조회 | `GET` | `/api/v1/webtoons/{webtoonId}/details` | 텍스트+이미지 기반 상세 본문 정보 구성용. 별도 요청으로 나누어 비동기 렌더링 가능 |
+| 카카오 소셜 로그인 요청 | `POST` | `/api/v1/oauth2/authorization/kakao` | 카카오 소셜로그인 서비스와의 연동redirect_uri를 통해 프론트로 콜백을 받음 |
+| 웹툰 기본 정보 조회 | `GET`  | `/api/v1/webtoons/{webtoonId}` | 웹툰의 기본적인 상세 정보로, 가장 상단에 보일 중요한 내용으로 분리 |
+| 웹툰 상세 구성 정보 조회 | `GET` | `/api/v1/webtoons/{webtoonId}/details` | 웹툰 상세페이지 더보기 내용 등이 포함된 내용. 중요 내용 불러온 후 추가로 api호출 하도록 설계 |
 
 ## 🧠 REST API 설계 Best Practice 정리
 
@@ -61,17 +67,16 @@ POST /webtoons/{id}/likes
 
 ```json
 {
-  "message": "요청 형식이 올바르지 않습니다.",
-  "code": 400,
-  "errors": [
-    { "field": "email", "reason": "형식이 올바르지 않음" }
-  ]
+    "message" : "입력값이 유효하지 않습니다.",
+    "code" :403
+    "errors" : [
+       { "field": "email", "reason": "형식이 올바르지 않음" }
+   ]
 }
-
 ```
 
 - 에러 응답은 공통적으로 `message`, `code`, `errors` 필드를 사용하며, `data`는 사용하지 않음
-- 이유: 에러와 성공 응답은 의미적으로 다르며 프론트에서 처리 분기를 명확히 하기 위해 구분 필요
+    - 에러와 성공 응답은 의미적으로 다르며 프론트에서 처리 분기를 명확히 하기 위해 구분 필요
 - 상태 코드별 의미는 다음과 같음:
 
 | 상태 코드 | 설명 |
@@ -90,4 +95,3 @@ POST /webtoons/{id}/likes
 ## 🔚 참고 가이드
 
 - [RESTful API Design – Microsoft REST API Guidelines](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design)
-- [Google API Design Guide](https://cloud.google.com/apis/design)
