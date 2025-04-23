@@ -73,7 +73,6 @@ Green이 스테이징 환경의 역할을 한다고 생각하였고,
 
 1. `dev` 브랜치 merge
 2. GitHub Actions 트리거
-3. EC2에 SSH 접속, 소스 pull 및 배포 스크립트 실행
 3. EC2에 SCP로 빌드된 파일 업로드 및 실행
 4. Spring Boot, FastAPI, React 재배포
 
