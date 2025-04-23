@@ -61,6 +61,10 @@ Green이 스테이징 환경의 역할을 한다고 생각하였고,
 
 ## 2. CD 파이프라인 설계
 
+![mvp-CD 아키텍처](https://github.com/user-attachments/assets/e56f5812-054e-4bcf-8e40-e3707457a3cf)
+
+![mvp-CD 파이프라인 다이어그램 drawio](https://github.com/user-attachments/assets/ab8c977d-cd18-456a-91dc-236509adf393)
+
 ### Dev VPC 흐름
 
 1. `dev` 브랜치 merge
