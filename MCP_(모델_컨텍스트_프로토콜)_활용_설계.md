@@ -21,6 +21,7 @@
   * **(장기적) 테스트 케이스 추천 및 결과 분석.**
 
 **3\. 제안 시스템 아키텍처**
+![image](https://github.com/user-attachments/assets/2efbcd7a-3bc2-4c58-b9b6-2abde2ebcd6b)
 
 내부 유지보수 지원 시스템은 다음과 같은 주요 컴포넌트로 구성됩니다.
 
