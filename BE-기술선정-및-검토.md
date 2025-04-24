@@ -10,21 +10,10 @@
 
 | 버전 | 핵심 변화 |
 | --- | --- |
-| Java 8 | **- 람다(lambda) 표현식 도입**
-- Stream API, Optional, Functional Interface
-- Date/Time API 개선 (java.time)
-- Default Method in Interface |
-| **Java 11** | - `var` 지역 변수
-- 새로운 HTTP Client- String 메서드 개선 (`strip`, `repeat`)
-- LTS 버전 |
-| **Java 17** | - `record`, `sealed class` 정식 도입
-- `instanceof` 패턴 매칭
-- switch 문 개선
-- **Java 17 이상부터 Spring Boot 3.x 사용 가능** |
-| **Java 21 (LTS)** | - `String templates`, `Unnamed classes`, `Virtual threads` 등 풍부한 신기능
-- 패턴 매칭 확장, Sequenced Collection 추가 등
-- **최신 기능은 많지만 생태계 호환성 미흡**, 실무 적용 신중 필요 |
-
+| Java 8 | **- 람다(lambda) 표현식 도입**, Stream API, Optional, Functional Interface, Date/Time API 개선 (java.time), Default Method in Interface |
+| **Java 11** | - `var` 지역 변수, 새로운 HTTP Client- String 메서드 개선 (`strip`, `repeat`), LTS 버전 |
+| **Java 17** | - `record`, `sealed class` 정식 도입, `instanceof` 패턴 매칭, switch 문 개선, **Java 17 이상부터 Spring Boot 3.x 사용 가능** |
+| **Java 21 (LTS)** | - `String templates`, `Unnamed classes`, `Virtual threads` 등 풍부한 신기능, 패턴 매칭 확장, Sequenced Collection 추가 등, **최신 기능은 많지만 생태계 호환성 미흡**, 실무 적용 신중 필요 |
 ## ♻️ Garbage Collector
 
 | Java 버전 | GC 종류 | 특징 |
@@ -56,13 +45,8 @@
 
 | Spring Boot 버전 | 주요 특징 |
 | --- | --- |
-| **2.x (Java 8~11)** | - Spring Framework 5 기반
-- `javax.*` 기반 (Java EE 8)
-- WebSecurityConfigurerAdapter 사용 |
-| **3.x (Java 17 이상 필수)** | - Spring Framework 6 기반- `jakarta.*` 패키지 완전 전환 (Jakarta EE 10)
-- `SecurityFilterChain`으로 보안 설정 방식 변경
-- AOT 컴파일, Native Image 지원 강화
-- Observability 내장 (micrometer, tracing 등) |
+| **2.x (Java 8~11)** | - Spring Framework 5 기반, `javax.*` 기반 (Java EE 8), WebSecurityConfigurerAdapter 사용 |
+| **3.x (Java 17 이상 필수)** | - Spring Framework 6 기반, `jakarta.*` 패키지 완전 전환 (Jakarta EE 10), `SecurityFilterChain`으로 보안 설정 방식 변경, AOT 컴파일, Native Image 지원 강화, Observability 내장 (micrometer, tracing 등) |
 
 ---
 
@@ -110,23 +94,11 @@
 | --- | --- | --- |
 | **인덱스 대상 행 수** | 전체 행 수 *N* | `parent_id IS NULL`인 행 수 *M* (보통 *M* ≪ *N*) |
 | **인덱스 크기** | 약 `O(N)`→ B-Tree 전체 트리 저장 | 약 `O(M)`→ B-Tree에 *M*개 노드만 저장 |
-| **쿼리 비용
-<`SELECT ... WHERE parent_id IS NULL`>** | - 인덱스 루트에서 리프까지 `log₂(N)` 단계 탐색- 실제 리프 노드 *M*개 스캔
-- I/O 비용 ∝ *M* | - 인덱스 루트에서 리프까지 `log₂(M)` 단계 탐색
-- 리프 노드 *M*개 스캔
-- I/O 비용 ∝ *M* (작은 트리, 더 빠름) |
-| **쓰기(INSERT/UPDATE) 오버헤드** | 모든 행 INSERT/UPDATE 시 인덱스 갱신 (항상) | - `parent_id IS NULL`인 경우만 갱신
-- 그 외에는 인덱스 불필요 → 쓰기 부하 감소 |
+| **쿼리 비용 <`SELECT ... WHERE parent_id IS NULL`>** | - 인덱스 루트에서 리프까지 `log₂(N)` 단계 탐색- 실제 리프 노드 *M*개 스캔, I/O 비용 ∝ *M* | - 인덱스 루트에서 리프까지 `log₂(M)` 단계 탐색, 리프 노드 *M*개 스캔, I/O 비용 ∝ *M* (작은 트리, 더 빠름) |
+| **쓰기(INSERT/UPDATE) 오버헤드** | 모든 행 INSERT/UPDATE 시 인덱스 갱신 (항상) | - `parent_id IS NULL`인 경우만 갱신, 그 외에는 인덱스 불필요 → 쓰기 부하 감소 |
 | **디스크 I/O** | 크고 완전한 트리 → 페이지 수가 많아 더 많은 I/O | 작은 부분 트리 → I/O 횟수 감소 |
-| **메모리 캐시 활용** | ❌ **전체 인덱스 트리를 캐시에 올려야 하므로 비효율적**
-- `parent_id` 전체에 대해 인덱스가 생성되므로, 루트~리프까지 많은 **B-Tree 노드/페이지를 캐시에 적재**해야 함
-- 자주 사용되지 않는 대댓글(`parent_id IS NOT NULL`)도 포함되어 **쿼리와 무관한 노드를 캐시**하게 됨 | ✅ **선택된 조건의 소규모 인덱스만 캐시에 적재됨**
-- 인덱스에 포함되는 데이터는 `parent_id IS NULL`인 루트 댓글만이므로, **필요한 노드만 캐시에 올라감**
-- 인덱스 트리 자체가 작고 단순하여 
-**Buffer Pool(Cache Memory) 점유도 낮음**, 쿼리 처리 효율 증가 |
-| **관리 복잡도** | 단일 CREATE INDEX 문
-`CREATE INDEX idx_parent ON comment(parent_id);` | 조건절 포함 한 줄
-`CREATE INDEX idx_root_comments ON comment(parent_id) WHERE parent_id IS NULL;` |
+| **메모리 캐시 활용** | ❌ **전체 인덱스 트리를 캐시에 올려야 하므로 비효율적**, `parent_id` 전체에 대해 인덱스가 생성되므로, 루트~리프까지 많은 **B-Tree 노드/페이지를 캐시에 적재**해야 함, 자주 사용되지 않는 대댓글(`parent_id IS NOT NULL`)도 포함되어 **쿼리와 무관한 노드를 캐시**하게 됨 | ✅ **선택된 조건의 소규모 인덱스만 캐시에 적재됨**, 인덱스에 포함되는 데이터는 `parent_id IS NULL`인 루트 댓글만이므로, **필요한 노드만 캐시에 올라감**, 인덱스 트리 자체가 작고 단순하여 **Buffer Pool(Cache Memory) 점유도 낮음**, 쿼리 처리 효율 증가 |
+| **관리 복잡도** | 단일 CREATE INDEX 문, `CREATE INDEX idx_parent ON comment(parent_id);` | 조건절 포함 한 줄, `CREATE INDEX idx_root_comments ON comment(parent_id) WHERE parent_id IS NULL;` |
 
 ### 📌 3. **확장성과 기능 완성도**
 
@@ -144,14 +116,8 @@
 | 대규모 트랜잭션 처리 | ✅ 우수 | ⚠️ Lock 경합 증가 가능성 |
 | 데이터 모델링 유연성 | ✅ JSONB, 하위 쿼리 최적화 다양
 관계형 + 반정형(JSON) 데이터를 자연스럽게 함께 사용 가능 | JSON 데이터 활용하려면 비정형 컬럼을 별도 테이블로 분리해야 성능 확보 가능 |
-| 확장성 / 샤딩 | ✅ Citus, pg_shard, TimescaleDB 등 외부 모듈을 통해 쉽게 분산처리 가능 파티셔닝 우수 | 별도의 미들웨어나 솔루션(MySQL Fabric, Vitess, ProxySQL)을 통해 샤딩을 구현
- |
-| 일관성 모델 | ✅  **강한 일관성**. 
-- 트랜잭션 특성상 **모든 쓰기는 일관되게 커밋
--**2PC로 **샤드 간 원자성** 유지. 
-- 리플리카 사용 시 PostgreSQL 동기/비동기 복제 옵션에 따름. 
-- 기본적으로 단일 노드 수준의 ACID를 분산까지 확장. | **최종 일관성**(eventual consistency) 경향. 
-- **기본 MySQL 비동기 복제 사용으로 각 샤드의 primary와 레플리카 간 지연 가능** |
+| 확장성 / 샤딩 | ✅ Citus, pg_shard, TimescaleDB 등 외부 모듈을 통해 쉽게 분산처리 가능 파티셔닝 우수 | 별도의 미들웨어나 솔루션(MySQL Fabric, Vitess, ProxySQL)을 통해 샤딩을 구현|
+| 일관성 모델 | ✅  **강한 일관성**, 트랜잭션 특성상 **모든 쓰기는 일관되게 커밋, **2PC로 **샤드 간 원자성** 유지, 리플리카 사용 시 PostgreSQL 동기/비동기 복제 옵션에 따름, 기본적으로 단일 노드 수준의 ACID를 분산까지 확장. | **최종 일관성**(eventual consistency) 경향, **기본 MySQL 비동기 복제 사용으로 각 샤드의 primary와 레플리카 간 지연 가능** |
 
 > ✅  **결론
 대댓글 검색을 위한 `parent_id IS NULL` 조회 전용**이라면
@@ -169,10 +135,7 @@
 
 알림 시스템은 단방향 실시간 메시지 전달(서버 → 클라이언트)만을 필요로 하기 때문에, 클라이언트와 서버 간의 복잡한 상호작용은 요구되지 않음. 따라서 SSE(Server-Sent Events)를 알림 전송 방식으로 채택
 
-<aside>
-💡
-
-### **🔔 알람 시스템 기술 선정 개요**
+> ### 🔔 알람 시스템 기술 선정 개요
 
 알람 시스템은 다음과 같은 **비동기 이벤트 중심 구조**를 가지며, 각 이벤트는 서로 다른 마이크로서비스에서 발생합니다:
 
@@ -182,11 +145,6 @@
 - 댓글 좋아요 수가 일정 임계치(100, 1000 등)를 초과할 경우 알림
     
     → 모든 이벤트는 실시간성, 유저별 맞춤 알람, 빠른 조회/삭제/읽음 처리 기능이 요구됩니다. 따라서 **Kafka + Redis + SEE** 조합을 통해 **이벤트 수집 → 알람 생성 → 알람 전달**의 전 과정을 분리된 컴포넌트로 처리합니다.
-    
-
----
-
-</aside>
 
 ### 🔁 **Redis만 사용할 경우와의 차이점**
 
@@ -418,8 +376,7 @@ ElasticSearch는 **대용량 텍스트 기반 검색**에 최적화된 분산형
 | 🔍 키워드 기반 탐색 | 사용자가 입력한 키워드를 기반으로 전체 웹툰 DB에서 관련 작품 탐색 |
 | ✏️ 자동완성 | 사용자가 입력 도중, 관련 키워드를 자동 완성 형태로 제시하여 검색 UX 향상 |
 | 📈 검색 로그 분석 | 키워드 클릭 수, 검색 수 등을 집계하여 인기 키워드 및 사용자 선호 파악 |
-| 🧠 한국어 형태소 분석 
-**(Nori Tokenizer)** | 사용자의 검색어를 형태소 단위로 분해하여 오탈자, 조사 포함, 어간 형태 차이 등에도 유연하게 대응하여 더 정확한 검색 결과 제공 |
+| 🧠 한국어 형태소 분석  **(Nori Tokenizer)** | 사용자의 검색어를 형태소 단위로 분해하여 오탈자, 조사 포함, 어간 형태 차이 등에도 유연하게 대응하여 더 정확한 검색 결과 제공 |
 
 ## ✅ 정리
 
@@ -477,10 +434,7 @@ ElasticSearch는 **대용량 텍스트 기반 검색**에 최적화된 분산형
 | 항목 | 도구 | 이유 |
 | --- | --- | --- |
 | Logging | SLF4J + Logback + MDC | Logback은 Spring Boot 기본 내장, MDC(Mapped Diagnostic Context)로 사용자별 로그 트레이싱 가능 |
-| 모니터링 | Spring Boot Actuator + Prometheus + Grafana | 시스템 상태 및 커스텀 메트릭 노출에 Actuator 사용, Prometheus는 시계열 데이터 수집에 강점, Grafana는 시각화 탁월 |
-| 로그 집계/분석 (옵션) | ELK Stack (Elasticsearch, Logstash, Kibana) | 분산 환경 로그 집계에 적합, 정제 및 시각화 가능 |
-| 경고 및 알림 | Alertmanager | Prometheus와 연동되어 조건 기반 경고 및 Slack/Email 알림 전송 가능 |
-
+| 모니터링 | Spring Boot Actuator + Prometheus + Grafana | 시스템 상태 및 커스텀 메트릭 노출에 Actuator 사용, 추후 Prometheus는 시계열 데이터 수집과 Grafana는 시각화 확장 가능 |
 ---
 
 # 🛠 DevTool 및 설정
