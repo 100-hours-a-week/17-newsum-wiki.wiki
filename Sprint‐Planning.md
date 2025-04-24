@@ -186,7 +186,7 @@
 | 3        | -        | 뉴스 기사 수집/파싱/DB 저장 기능 구현                        | 5                      | BE (nick)              | 콘텐츠 데이터 확보 자동화 시작                                           |
 | 3        | -        | 메인 페이지/상세 페이지 UI 기본 구현                         | 8                      | FE (sua)               | 핵심 화면 개발 착수                                                      |
 | 3        | -        | **[TBD-AI-LLM-05] 번역 API(Papago, Google 등 무료 서비스 서치) 테스트 및 연동 모듈화** | 3                      | AI (william)           | 영어 LLM 활용 위한 필수 요소 검증                                        |
-| 3        | -        | **[TBD-AI-FRM-01] LangGraph 뉴스 처리 에이전트 PoC** 및 구현 (번역 연동) | 8                      | AI (william)           | 기본 워크플로우 구현 및 검증                                        |
+| 3        | -        | **[TBD-AI-FRM-01] LangGraph 뉴스 처리 에이전트 PoC** 및 구현 | 8                      | AI (william)           | 기본 워크플로우 구현 및 검증                                        |
 | 3        | -        | **[TBD-AI-IMG-01] Flux.1 뉴스용 스타일 모델/LoRA 리서치** | 5                      | AI (logan)             | 이미지 품질/스타일 개선 위한 사전 연구                                   |
 | 3        | -        | 기본 CI/CD 파이프라인 구축 (BE/FE 대상, GitHub Actions)      | 5                      | Cloud (jason)          | 초기 배포 자동화 기반 마련                                               |
 | 3        | -        | 개발용 EC2/RDS 환경 구성 (Terraform)                       | 5                      | Cloud (rok)            | 개발 및 테스트용 인프라 구축                                             |
