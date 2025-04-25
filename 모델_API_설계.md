@@ -85,8 +85,8 @@
 
 * **9.1. 만화 생성 시작 API (비동기):** POST /v1/comics  
 * **9.2. 만화 상태 및 결과 조회 API (폴링):** GET /v1/comics/{comicId}  
-* <u>--**9.3. 만화 생성 피드백/수정 요청 API (옵션):** PATCH /v1/comics/{comicId} (MVP 이후 고려)--</u>
-* <u>--**9.4. 만화 생성 시작 API (스트리밍):** POST /v1/comics/stream--</u>
+* <u> **9.3. 만화 생성 피드백/수정 요청 API (옵션):** PATCH /v1/comics/{comicId} (MVP 이후 고려) </u>
+* <u> **9.4. 만화 생성 시작 API (스트리밍):** POST /v1/comics/stream </u>
 ***
 
 
