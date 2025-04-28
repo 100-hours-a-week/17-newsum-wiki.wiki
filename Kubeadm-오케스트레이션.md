@@ -13,11 +13,10 @@
 | 단일 호스트 의존 | 하나의 EC2에서 모든 서비스 컨테이너를 실행 |
 | 수동 배포 | Docker 명령어를 통해 직접 배포 |
 | 확장성 부재 | HPA, Auto-scaling 등 자동화 불가 |
-| 배포 자동화 미흡 | Rolling Update, Blue-Green 불가 |
 
 ### Kubeadm 도입 기대 효과
 - 노드 장애 대응: ReplicaSet 및 Self-healing 기능으로 자동 복구
-- 무중단 배포: Rolling Update, ArgoCD 기반 자동화
+- 무중단 배포: Blue-Green 배포 + ArgoCD 기반 GitOps 적용
 - 수평 확장: metrics-server + HPA를 통한 오토스케일링
 - 운영 자동화: Helm, GitOps 기반 배포 체계 정착
 
@@ -32,17 +31,25 @@
 - Ingress Controller: NGINX
 - Load Balancer: ALB + Ingress 연계
 
-###  주요 서비스 배포 계획
+### 주요 서비스 배포 계획
+
 | 서비스 | 배포 위치 | 리플리카 수 | 전략 |
 |--------|-----------|-------------|------|
-| gateway (Spring) | worker1,2 | 2 | Rolling Update |
-| user-service | worker1 | 1 | DB 연동 |
-| news-scraper | worker1 | 1 | Kafka consumer |
-| scenario-generator | worker2 | 1 | GCP Colab or VM 호출 |
-| image-generator | worker2 | 1 | GCP Colab or VM 호출 |
-| comic-assembler | worker1 | 1 | S3 업로드 |
-| redis / kafka | worker1 | 1 | Helm 차트 |
-| postgresql | worker2 | 1 | StatefulSet + PVC |
+| gateway (Spring) | worker1,2 | 2 | Blue-Green 배포 |
+| news-service | worker1 | 1 | API 기반 수집 및 agent화 |
+| scenario-service | worker2 | 1 | FastAPI + GCP Colab/VM 호출 |
+| image-service | worker2 | 1 | Stable Diffusion 이미지 생성 (GPU) |
+| auth-service | worker1 | 1 | 소셜 로그인 관리 |
+| user-service | worker1 | 1 | 사용자 데이터 관리 |
+| comic-service | worker1 | 1 | 4컷 만화 조합 및 S3 업로드 |
+| comment-service | worker1 | 1 | 댓글 기능 관리 |
+| like-service | worker1 | 1 | 좋아요 기능 (Redis + DB) |
+| search-service | worker2 | 1 | Elasticsearch 기반 검색 기능 |
+| ai-artist-service | worker1 | 1 | AI 작가 목록 및 구독 관리 |
+| notification-service | worker2 | 1 | 메일, 카톡, 웹 알림 전송 |
+| redis / kafka | worker1,2 | 각 2 | Helm 차트(StatefulSet 구성) |
+| postgresql | worker2 | 1 | StatefulSet + PVC 구성 |
+
 
 ###  스케일링 전략
 - metrics-server + HPA 사용
@@ -118,8 +125,7 @@ comment-service | 댓글 작성, 수정, 삭제, 좋아요 기능 |  
 like-service | 만화 좋아요, 댓글 좋아요 처리 | Redis 또는 DB 캐싱 고려
 search-service | 게시물 검색, 키워드 구독, 카테고리 확장, 검색 고도화 | Elasticsearch 고려 가능
 ai-artist-service | AI 작가 관리 (등록, 수정, 구독, 상세페이지 제공) | 작가별 스타일, 만화 목록 관리
-notification-service | 알림 기능 (메일, 웹 알림, 카카오톡 알림) | SNS, WebSocket, Firebase 연동 가능
-
+notification-service | 알림 기능 (메일, 웹 알림, 카카오톡 알림) | SNS, WebSocket
 
 
 ---
