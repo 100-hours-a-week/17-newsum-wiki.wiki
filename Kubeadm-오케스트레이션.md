@@ -244,11 +244,13 @@ notification-service | PostgreSQL + External APIs (SNS/Firebase)
 - 서비스는 무중단으로 유지되며, 외부 트래픽은 ALB 및 Ingress를 통해 자동으로 새 파드로 라우팅됨
 - 클러스터 상태는 `kubectl get pods -o wide` 명령으로 확인 가능
 
-### 🧪 롤링 업데이트 시
+### 🧪 Blue-Green 배포 시
 - 새로운 버전의 Docker 이미지가 GitHub 저장소에 푸시되면 ArgoCD가 이를 감지
-- 변경된 이미지 태그가 반영된 Helm chart를 기준으로 Deployment가 순차적으로 업데이트됨
-- 기존 파드는 점진적으로 종료되고, 새 버전 파드가 순서대로 올라오며 **무중단 배포**가 이루어짐
-- `kubectl rollout status deployment/<app-name>` 명령어로 진행 상태 확인 가능
+- Helm Chart를 기준으로 새로운 버전 파드를 별도의 **Blue 환경**에 배포
+- Blue 환경 파드가 정상 기동 및 헬스체크를 통과하면, ALB(Target Group)를 Green 환경에서 Blue 환경으로 전환
+- ALB 전환 완료 후 기존 Green 환경은 유지되므로 롤백이 필요할 경우 빠르게 복구 가능
+- 무중단 배포가 이루어지며, 문제가 발견되면 ALB를 다시 Green으로 되돌려 롤백 수행
+- 배포 상태 및 헬스체크는 ArgoCD UI 또는 `kubectl get pods`/`kubectl describe` 명령어로 확인 가능
 
 ---
 
