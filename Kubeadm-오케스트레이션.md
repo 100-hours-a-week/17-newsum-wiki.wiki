@@ -236,12 +236,6 @@ notification-service | PostgreSQL + External APIs (SNS/Firebase)
 
 ---
 
-# 결론
-
-- 본 서비스는 초기부터 MSA 구조를 도입하여 독립성과 확장성을 확보합니다.
-- 기능별 책임 분리로 트래픽 급증 및 장애 대응력을 강화하고,
-- Helm, ArgoCD 기반으로 운영 효율성과 자동화를 강화할 예정입니다.
-
 ## 5. 장애 시나리오 예시
 
 ### 🧪 워커 노드 장애 시
