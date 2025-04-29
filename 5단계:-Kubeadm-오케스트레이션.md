@@ -65,7 +65,8 @@
 ## 3. 구성도 및 기술 명세
 
 ### 전체 아키텍처
-※ (향후 GitHub 업로드 후 이미지 링크 수정 필요)
+![mvp-5단계 아키텍처 (1)](https://github.com/user-attachments/assets/bd9dbe7b-dcda-4a5d-8b72-c25573f1243b)
+
 
 ### kubeadm 명령 예시
 
