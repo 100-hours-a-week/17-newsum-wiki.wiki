@@ -24,6 +24,10 @@
 ---
 
 ## 2. 쿠버네티스 배포 아키텍처 설계 (EKS 기반)
+### 아키텍처 다이어그램
+
+![mvp-6단계 아키텍처](https://github.com/user-attachments/assets/e048e9fa-d758-4097-b0d6-a5a8547b54f9)
+
 
 ### 클러스터 구성
 
