@@ -66,7 +66,7 @@
 
 ### 전체 아키텍처
 
-![mvp-5단계 아키텍처 (3)](https://github.com/user-attachments/assets/633eebb9-f3e4-4bd8-bda2-952742d4e920)
+![mvp-5단계 아키텍처 (4)](https://github.com/user-attachments/assets/ceca0655-6a03-4a04-96d8-d9b48dd1f70c)
 
 
 ### kubeadm 명령 예시
