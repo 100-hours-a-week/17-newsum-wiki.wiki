@@ -64,7 +64,8 @@
 
 ## 3. 구성도 및 기술 명세
 
-###  클러스터 구조 다이어그램
+###  전체 아키텍처
+![mvp-5단계 아키텍처](https://github.com/user-attachments/assets/3a17d087-40a7-42f7-8949-929c850e18d4)
 
 
 ###  kubeadm 명령 예시
