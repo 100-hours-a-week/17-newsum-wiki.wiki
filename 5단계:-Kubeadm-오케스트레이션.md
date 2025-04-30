@@ -133,8 +133,7 @@ spec:
 |:-----|:----------|
 | Gateway → 각 서비스 호출 | REST API (HTTP/HTTPS) |
 | 내부 비동기 호출 | Kafka 메시지 큐 |
-| 알림 전송 | Kafka / Redis Streams |
-| 실시간 기능 | WebSocket, Redis pub/sub |
+| 알림 전송 | Kafka |
 | 검색 기능 | Elasticsearch API 호출 |
 
 ---
