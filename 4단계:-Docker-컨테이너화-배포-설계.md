@@ -117,7 +117,7 @@ Docker 이미지 태깅 | dev-브랜치명-커밋ID | prod-버전
 AI 서버 연동 | GCP dev 인스턴스 또는 Colab | GCP GPU 서버 (Meta Llama3, Flux SD)
 
 ### 2.5 컨테이너 구조 다이어그램 
-![mvp-4단계 아키텍처(Docker)](https://github.com/user-attachments/assets/fbd78c10-7623-4884-b97b-0d6d5375d1de)
+![mvp-4단계 아키텍처(Docker) (1)](https://github.com/user-attachments/assets/ae0509f5-cd6a-4068-abeb-e4b5efda3ad6)
 
 
 모든 BE 서버, Kafka, DB, Redis는 각각 별도의 Docker 컨테이너로 구동
@@ -126,10 +126,55 @@ AI 서버 연동 | GCP dev 인스턴스 또는 Colab | GCP GPU 서버 (Meta Llam
 
 Kafka, PostgreSQL, Redis는 각각 별도의 Docker 네트워크로 관리하여 내부 통신 보장
 
-</div></div>
+### 2.6 시스템 모니터링 및 알림 전략
 
+Docker Compose 기반으로 컨테이너를 운영하는 특성을 고려하여, 가볍고 단독 실행 가능한 시스템 모니터링 도구인 **Glances**를 도입하였다. Glances는 Python 기반 경량 모니터링 도구로, 컨테이너 내부에서 Web UI 및 API 형태로 상태를 확인할 수 있으며, 사용자 정의 스크립트를 통한 알림 전송도 지원한다.
 
+특히, 시스템 상태 변화에 따라 자동으로 **Discord Webhook**으로 알림을 전송할 수 있도록 구성하였다. 예를 들어, CPU 사용률이 90%를 초과하거나 메모리 사용량이 급등하는 경우, 미리 정의된 스크립트를 통해 Discord의 알림 채널로 실시간 알림이 전달된다.
 
+#### 구성 방식 요약
+
+| 항목 | 설명 |
+|------|------|
+| 모니터링 도구 | Glances (Docker 컨테이너 실행) |
+| 알림 방식 | Python 스크립트를 통한 Discord Webhook 전송 |
+| 연동 방식 | Glances 내부 알림 트리거에 사용자 정의 스크립트 연결 |
+| 활용 예시 | CPU 사용률 90% 초과 시 Discord 채널로 알림 발송 |
+
+#### Glances Docker Compose 설정 예시
+
+```yaml
+glances:
+  image: nicolargo/glances
+  container_name: glances
+  restart: unless-stopped
+  pid: host
+  network_mode: host
+  environment:
+    - GLANCES_OPT=-w
+  volumes:
+    - /var/run/docker.sock:/var/run/docker.sock:ro
+    - /:/host:ro
+```
+
+#### Discord 알림용 Python 스크립트 예시
+
+```python
+import requests
+import json
+
+DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/xxx/yyy"
+
+def send_alert(message):
+    payload = {
+        "content": f"🚨 시스템 알림: {message}"
+    }
+    requests.post(DISCORD_WEBHOOK_URL, data=json.dumps(payload), headers={"Content-Type": "application/json"})
+
+send_alert("CPU 사용률이 90%를 초과했습니다.")
+
+```
+이러한 구성은 운영 리소스가 제한된 환경에서도 실시간 모니터링과 경고를 가능하게 하여, 서비스 장애 대응 속도를 획기적으로 줄이는 데 기여한다.
 
 <h2 data-start="1527" data-end="1548" class="">3. 시스템 구성도 및 기술 명세</h2>
 <h3 data-start="1550" data-end="1570" class="">3.1 주요 컨테이너 구성요소</h3>
