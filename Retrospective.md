@@ -30,3 +30,19 @@
 
 
 </details>
+
+<details>
+  <summary><strong>🔹 스프린트 3 - KPT 회고 </strong></summary>
+
+<html><head></head><body>
+
+KPT 분류 | 설명
+-- | --
+Keep (유지할 항목) |  
+Problem (문제점) |  
+Try (시도할 것) |  
+
+</body></html>
+
+
+</details>
