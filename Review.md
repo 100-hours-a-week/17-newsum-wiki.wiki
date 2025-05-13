@@ -1,4 +1,4 @@
-<details open>
+<details>
   <summary><h2>📌 스프린트 1 - 리뷰 </h2></summary>
 
 | **리뷰 항목** | **내용 (시연 결과물)** | **담당자** | **피드백** | **개선 방향** |
@@ -15,5 +15,40 @@
 | 이미지 생성 테스트 | LoRA 생성 및 적용 확인 | logan | 일부 테스트는 진행했으나 결과가 제대로 나지 않아서 공유가 미흡했음. | 테스트 결과를 팀 내 공유 할 수 있도록 카반보드 작성. |
 | LLM 프롬포팅 | 기사글 요약 및 프롬포트 생성 테스트 | william | 테스트가 진행되었으나, 각 컷을 위한 프롬포트의 이미지 생성 테스트가 체계적으로 이뤄지지 않은 점이 미흡했음. | 선정된 모델 후보군을 통한 생성 테스트. |
 
+
+</details>
+
+
+<details><summary><h2>📌 스프린트 2 - 리뷰 </h2></summary>
+
+# 풀스택
+
+| 리뷰 항목         | 내용 (시연 결과물)                                                                                                                                                     | 담당자     | 피드백 | 개선 방향 |
+|------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|--------|------------|
+| ERD 설계         | [ERD 링크](https://www.erdcloud.com/d/F6oSbEJZEfnQTwbB8)                                                                                                             | nick, sua |        |            |
+| API 설계         | [API 명세서 문서](https://docs.google.com/spreadsheets/d/1pUS4L62NzadZOINL4leEMvwO2SNNCyqJDhOyZ3k8EGE/edit?usp=sharing), [Best Practice 정리](https://github.com/100-hours-a-week/17-newsum-wiki/wiki/REST-API-%EC%84%A4%EA%B3%84-%EB%B0%8F-Best-Practice) | nick, sua |        |            |
+| 기술 검토 및 선정 | [기술 스택 및 선정 노션](https://www.notion.so/BE-1dd1f8c56a95802ba358dacb77dce67e)                                                                                 | nick, sua |        |            |
+
+
+
+# AI
+
+| 리뷰 항목 | 내용 (시연 결과물) | 담당자 | 피드백 | 개선 방향 |
+| -- | -- | -- | -- | -- |
+| AI 설계 과제 | [AI Wiki](https://github.com/100-hours-a-week/17-newsum-wiki/wiki/AI-Wiki) | william | - | - |
+| AI 내부 아키텍처<br>(AI 설계 3단계) | [AI Flow](https://github.com/100-hours-a-week/17-newsum-wiki/wiki/%EC%84%9C%EB%B9%84%EC%8A%A4_%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98_%EB%AA%A8%EB%93%88%ED%99%94) | william, logan | - | - |
+| 뉴스 ~ 이미지 생성 데모 테스트 | [LangGraph Test](https://github.com/100-hours-a-week/17-newsum-ai/tree/dev/pre-test/LangGraph_test)<br>[Flux Test](https://github.com/100-hours-a-week/17-newsum-ai/tree/dev/pre-test/llama-flux-langgraph/init_colab/flux) | william, logan | - | - |
+| 이미지 모델 테스트<br>(진행중, 토글 눌러서 사진 확인) | [Colab 링크](https://colab.research.google.com/drive/1pvSxO9tX-zlEVTOuVRTDxWp5wjwJQFp-#scrollTo=MYjICGq2NmFd) | logan | - | - |
+<br>
+
+# 클라우드
+
+리뷰 항목 | 내용 (시연 결과물) | 담당자 | 피드백 | 개선 방향
+-- | -- | -- | -- | --
+[1단계 – Big Bang 수작업 배포 설계](https://github.com/100-hours-a-week/17-newsum-cloud-ver2/issues/18) | [github wiki 문서](https://github.com/100-hours-a-week/17-newsum-wiki/wiki/1%EB%8B%A8%EA%B3%84-big-bang-%EB%B0%A9%EC%8B%9D-%EC%88%98%EC%9E%91%EC%97%85-%EB%B0%B0%ED%8F%AC-%EC%84%A4%EA%B3%84) | rok | - | 구축 과정에서 문서 수정이 필요
+[2단계: CI(지속적 통합) 파이프라인 구축 설계](https://github.com/100-hours-a-week/17-newsum-cloud-ver2/issues/19) | [github wiki 문서](https://github.com/100-hours-a-week/17-newsum-wiki/wiki/2단계-ci지속적-통합-파이프라인-구축-설계) | evan | - | -
+[3단계: CD(지속적 배포) 파이프라인 구축](https://github.com/100-hours-a-week/17-newsum-cloud-ver2/issues/20) | [github wiki 문서](https://github.com/100-hours-a-week/17-newsum-wiki/wiki/3%EB%8B%A8%EA%B3%84-cd%EC%A7%80%EC%86%8D%EC%A0%81-%EB%B0%B0%ED%8F%AC-%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8-%EA%B5%AC%EC%B6%95) | jason | - | -
+CI, CD GCP버전 아키텍처 제작 | [draw.io](https://drive.google.com/file/d/1H8DQs8v7uDj8M6IQ6gdn1o04Cwl0dAyC/view?usp=sharing) | evan | - | - |
+쿠버네티스 도입 문서 초안 | [Kubeadm 오케스트레이션](https://github.com/100-hours-a-week/17-newsum-wiki/wiki/Kubeadm-%EC%98%A4%EC%BC%80%EC%8A%A4%ED%8A%B8%EB%A0%88%EC%9D%B4%EC%85%98) | evan | - | - | ](https://github.com/orgs/100-hours-a-week/projects/223/views/1?pane=issue&itemId=107481540&issue=100-hours-a-week%7C17-newsum-cloud-ver2%7C18)
 
 </details>
