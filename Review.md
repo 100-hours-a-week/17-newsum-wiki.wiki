@@ -52,3 +52,38 @@ CI, CD GCP버전 아키텍처 제작 | [draw.io](https://drive.google.com/file/d
 쿠버네티스 도입 문서 초안 | [Kubeadm 오케스트레이션](https://github.com/100-hours-a-week/17-newsum-wiki/wiki/Kubeadm-%EC%98%A4%EC%BC%80%EC%8A%A4%ED%8A%B8%EB%A0%88%EC%9D%B4%EC%85%98) | evan | - | - | ](https://github.com/orgs/100-hours-a-week/projects/223/views/1?pane=issue&itemId=107481540&issue=100-hours-a-week%7C17-newsum-cloud-ver2%7C18)
 
 </details>
+
+<details>
+  <summary><h2>📌 스프린트 3 - 리뷰 </h2></summary>
+
+<html><head></head><body><h1>풀스택</h1>
+
+리뷰 항목 | 내용 (시연 결과물) | 담당자 | 피드백 | 개선 방향
+-- | -- | -- | -- | --
+  |   |   |   |  
+  |   |   |   |  
+  |   |   |   |  
+
+</body></html>
+
+<html><head></head><body><h1>AI</h1>
+
+리뷰 항목 | 내용 (시연 결과물) | 담당자 | 피드백 | 개선 방향
+-- | -- | -- | -- | --
+  |   |   |   |  
+  |   |   |   |  
+  |   |   |   |  
+
+</body></html>
+
+<html><head></head><body><h1>클라우드</h1>
+
+리뷰 항목 | 내용 (시연 결과물) | 담당자 | 피드백 | 개선 방향
+-- | -- | -- | -- | --
+  |   |   |   |  
+  |   |   |   |  
+  |   |   |   |  
+
+</body></html>
+
+</details>
