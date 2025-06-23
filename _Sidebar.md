@@ -31,3 +31,9 @@
 - [요구사항 정의서](./📄-요건-정의서)
 - [기능 명세서](./🔧-기능-명세서)
 - [0주차 보고서](./0.-week-report)
+
+---
+
+## 🙃 Trouble Shooting
+- [CloudFront 504 Gateway Timeout](./트러블슈팅-요약-보고서:-CloudFront-504-Gateway-Timeout)
+- [블루그린 무중단 배포 구현](./블루그린-무중단-배포-구현과-트러블-슈팅)
