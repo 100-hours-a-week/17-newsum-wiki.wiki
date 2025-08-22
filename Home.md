@@ -205,7 +205,8 @@
 <br />
 
 ## 아키텍처 구조
-> (이미지 혹은 도식 첨부)
+<img width="677" height="636" alt="스크린샷 2025-08-22 오후 3 14 51" src="https://github.com/user-attachments/assets/980f92ef-0bf3-4b68-ad89-b7077777b039" />
+
 
 
 <br />
